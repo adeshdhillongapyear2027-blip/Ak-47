@@ -14,11 +14,12 @@
 
 ## Task cards (give one at a time; say nothing else; ask them to think aloud)
 
-1. You just moved to Bunkyo. Find out how to throw away this PET bottle. *(Hand them a real bottle.)*
-2. When is the next day you can put out plastic?
-3. You're out near a station with an empty can. Find somewhere nearby to throw it.
-4. *(Show the building QR.)* You just moved into this building. Where do you put your garbage?
-5. Find something useful to do with this item instead of throwing it away.
+0. *(Fresh start: open wakeru-japan.netlify.app/#reset on their phone.)* Set the app up for where you live. / あなたの住所に合わせて設定してください。 — watch: do they allow location? Do they confirm the detected area?
+1. What goes out today, and what is the next collection? / 今日出せるごみと、次の収集日は？
+2. Find out how to throw away this PET bottle. *(Hand them a real bottle.)* / このペットボトルの捨て方を調べてください。
+3. You're out near a station with an empty can. Find somewhere nearby to put it. / 近くで缶を捨てられる場所を探してください。
+4. *(Show the building QR, made in /manager.html.)* You just moved into this building. Where do you put your garbage? / この建物のごみ置き場はどこですか？
+5. Find the answer about the bottle again, without scanning. / もう一度スキャンせずに、さっきの答えを見つけてください。
 
 After each task ask: **"What did you expect to happen?"** / 何が起こると思いましたか？
 

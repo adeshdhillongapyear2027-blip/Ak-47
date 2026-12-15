@@ -284,4 +284,4 @@ a.li{color:inherit}
 a.btn.sec2{color:var(--ink)}
 .mapPrev{cursor:pointer}
 .month .c.chg{box-shadow:inset 0 -3px 0 #e8c76a}
-.mapPrev .maplibregl-ctrl-attrib-inner{display:none}.mapPrev .maplibregl-ctrl-attrib{min-height:0;padding:0 4px;background:rgba(255,255,255,.7)}.mapPrev .maplibregl-ctrl-attrib::after{content:"© OpenStreetMap";font-size:9px}
+.mapPrev .maplibregl-ctrl-attrib-inner{display:none!important}.mapPrev .maplibregl-ctrl-attrib{min-height:0;padding:0 4px;background:rgba(255,255,255,.7)}.mapPrev .maplibregl-ctrl-attrib::after{content:"© OpenStreetMap";font-size:9px}
