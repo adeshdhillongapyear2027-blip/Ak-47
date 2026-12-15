@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
     if (!profile) return send(res, 400, { error: "name_required" });
     const newId = crypto.randomBytes(12).toString("base64url"), key = crypto.randomBytes(24).toString("base64url");
     const rec = { id: newId, keyHash: hash(key), profile, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
-    try { await db.set(newId, rec); } catch { return send(res, 503, { error: "storage_unavailable" }); }
+    try { await db.set(newId, rec); } catch (e) { return send(res, 503, { error: "storage_unavailable", detail: String(e && e.message || e).slice(0, 200) }); }
     return send(res, 201, { ...pub(rec), edit_key: key });
   }
   if (req.method === "PUT") {

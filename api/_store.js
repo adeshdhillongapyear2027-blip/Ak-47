@@ -4,7 +4,7 @@ function onNetlify() { return !!globalThis.__wakeruBlobs; }
 function store(name) {
   if (onNetlify()) {
     const { getStore } = require("@netlify/blobs");
-    const s = getStore({ name, consistency: "strong" });
+    const s = getStore(name);
     return { get: k => s.get(k, { type: "json" }), set: (k, v) => s.setJSON(k, v) };
   }
   return {
