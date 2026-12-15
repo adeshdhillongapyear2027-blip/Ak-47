@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wakeru</title>
+<meta name="claude:search" content="Wakeru is a phone-first garbage sorting helper for people living in Japan, with onboarding, a photo sorter, a chat helper, a sorting quiz and a points-and-badges reward system. Snap a photo and it splits the item into parts, shows the bin with the Japanese label, the prep step and the next pickup day for your ward. Calm white app with coloured bin badges and a bottom tab bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101216);--ink:light-dark(#14161a,#eceef2);--soft:light-dark(#5d636d,#a3a9b3);--line:light-dark(#e6e8ec,#262a31);--card:light-dark(#f6f7f9,#181b21);--ai:light-dark(#1f3a68,#9db8ea);--gold:#c08a00;--burn:#d4482a;--nonburn:#6b7380;--plastic:#d79a00;--pet:#1b8a9c;--cans:#2f5fb3;--paper:#8a6a3a;--hazard:#b0306a;--large:#5a4aa0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+main,.ob{max-width:520px;margin:0 auto;padding:20px 18px 150px}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;line-height:1.08;font-weight:700}
+h2{font-size:20px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--ai);outline-offset:2px}
+input,select{font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+.ja{color:var(--soft);font-size:14px}
+.small{font-size:13px;color:var(--soft)}
+.btn{display:block;width:100%;border:0;border-radius:16px;background:var(--ink);color:var(--bg);min-height:54px;font-weight:700;font-size:17px;margin-top:20px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.card{background:var(--card);border-radius:20px;padding:18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.ob{padding-top:40px}
+.steps{display:flex;gap:6px;margin-bottom:36px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--ink)}
+.mark{font-size:64px;font-weight:700;line-height:1;color:var(--ai);margin-bottom:24px}
+.ob p.lead{margin-top:12px;color:var(--soft);font-size:17px}
+.ob label{display:block;margin:22px 0 6px;font-weight:500}
+.lang{display:flex;gap:8px}
+.lang button{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:none}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.intro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px}
+.intro::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;padding:0 18px}
+.ill{width:100%;height:auto;max-height:34vh;color:var(--ink);margin-bottom:22px}
+.kicker{color:var(--ai);font-weight:700;margin-bottom:8px}
+.idots{display:flex;gap:8px;justify-content:center;margin-top:22px}
+.idots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.idots i.on{background:var(--ink);width:22px;border-radius:8px}
+.three{display:grid;gap:12px;margin-top:28px}
+.three div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.three b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card);color:var(--ai)}
+</style>
+<section class="ob" id="ob" hidden>
+  <div class="steps" id="steps"><i></i><i></i><i></i></div>
+
+  <div data-s="0">
+    <div class="intro" id="intro">
+      <div class="sl">
+        <svg viewBox="0 0 320 200" class="ill" aria-hidden="true"><rect x="40" y="30" width="70" height="140" rx="22" fill="none" stroke="currentColor" stroke-width="3"/><rect x="58" y="14" width="34" height="20" rx="5" fill="var(--plastic)"/><rect x="40" y="80" width="70" height="34" fill="var(--plastic)" opacity=".85"/><path d="M128 100h40" stroke="currentColor" stroke-width="3" stroke-dasharray="6 6"/><g font-size="13" font-weight="700"><rect x="180" y="34" width="110" height="36" rx="10" fill="var(--plastic)"/><text x="235" y="57" text-anchor="middle" fill="#fff">Cap · Plastic</text><rect x="180" y="82" width="110" height="36" rx="10" fill="var(--plastic)"/><text x="235" y="105" text-anchor="middle" fill="#fff">Label · Plastic</text><rect x="180" y="130" width="110" height="36" rx="10" fill="var(--pet)"/><text x="235" y="153" text-anchor="middle" fill="#fff">Bottle · PET</text></g></svg>
+        <p class="kicker">1 · Snap it</p><h1>One photo. Every part sorted.</h1>
+        <p class="lead">AI splits your item into parts, tells you the bin for each one in English and Japanese, what to do first, and your next pickup day.</p>
+      </div>
+      <div class="sl">
+        <svg viewBox="0 0 320 200" class="ill" aria-hidden="true"><circle cx="160" cy="100" r="78" fill="none" stroke="#86cfa5" stroke-width="3" stroke-dasharray="10 8"/><path d="M160 150c-40-10-52-52-30-86 26 6 48 30 30 86z" fill="#86cfa5"/><path d="M160 150c4-30 14-52 34-68" stroke="var(--bg)" stroke-width="3" fill="none"/><text x="160" y="196" text-anchor="middle" font-size="15" font-weight="700" fill="#86cfa5">もったいない</text></svg>
+        <p class="kicker">2 · Reuse first</p><h1>Throw away less.</h1>
+        <p class="lead">Before you throw it, Wakeru shows ways to reuse it, give it to a neighbour, or sell it. That earns the most points.</p>
+      </div>
+      <div class="sl">
+        <svg viewBox="0 0 320 200" class="ill" aria-hidden="true"><rect x="40" y="40" width="110" height="140" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><g fill="currentColor" opacity=".25"><rect x="58" y="58" width="22" height="22"/><rect x="110" y="58" width="22" height="22"/><rect x="58" y="98" width="22" height="22"/><rect x="110" y="98" width="22" height="22"/></g><rect x="80" y="140" width="30" height="40" fill="currentColor" opacity=".25"/><rect x="180" y="50" width="110" height="64" rx="14" fill="#06c755"/><text x="235" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Tomorrow:</text><text x="235" y="98" text-anchor="middle" font-size="13" fill="#fff">燃やすごみ</text><circle cx="235" cy="152" r="26" fill="var(--gold)"/><text x="235" y="158" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">+20</text></svg>
+        <p class="kicker">3 · Never miss a day</p><h1>Reminders, points and rewards.</h1>
+        <p class="lead">Get a message the night before pickup, ask the chat when you're stuck, and earn rewards paid for by your building.</p>
+      </div>
+    </div>
+    <div class="idots" id="idots"><i class="on"></i><i></i><i></i></div>
+    <button class="btn" id="introNext">Next</button>
+    <button class="btn ghost" id="introSkip" style="margin-top:10px">Skip</button>
+  </div>
+
+  <div data-s="1" hidden>
+    <h1>Create your profile</h1>
+    <p class="lead">Your points and settings are saved on this phone.</p>
+    <label for="name">Your name</label>
+    <input id="name" placeholder="e.g. Krish" autocomplete="given-name">
+    <label>Language</label>
+    <div class="lang" id="lang"><button data-l="en" aria-pressed="true">English</button><button data-l="ja" aria-pressed="false">日本語 + English</button></div>
+    <button class="btn" data-next>Continue</button>
+  </div>
+
+  <div data-s="2" hidden>
+    <h1>Where do you live?</h1>
+    <p class="lead">Rules change from ward to ward. We'll use yours.</p>
+    <label for="code">Building code <span class="small">(from the QR at your garbage area)</span></label>
+    <input id="code" placeholder="Try: DEMO" autocomplete="off" autocapitalize="characters">
+    <p class="small" id="codeMsg" style="margin-top:6px"></p>
+    <label for="obWard">Or choose your ward</label>
+    <select id="obWard"></select>
+    <button class="btn" data-next>Continue</button>
+  </div>
+
+  <div data-s="3" hidden>
+    <h1>Your bin days</h1>
+    <p class="lead" id="daysLead">Tap the days each type is collected. Copy them from your ward's calendar (ゴミ収集カレンダー).</p>
+    <label class="calbtn"><input type="file" accept="image/*" data-cal hidden><b>Snap your ward's garbage calendar</b><span class="small">AI reads it and fills in the days for you</span></label><p class="small calmsg" style="margin:6px 0 4px"></p><div id="obRows" style="margin-top:12px"></div>
+    <button class="btn" id="finish">Start sorting</button>
+  </div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.brand{font-weight:700;font-size:20px}
+.brand span{font-weight:400;color:var(--soft);margin-left:6px}
+.pts{border:0;border-radius:99px;padding:6px 14px;min-height:38px;background:var(--card);font-weight:700}
+.pts span{color:var(--gold)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.tabs button{border:0;background:none;min-height:62px;font-size:13px;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button b{font-size:18px;font-weight:500}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] b{color:var(--ai)}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div class="toast" id="toast"></div>
+<main id="app" hidden>
+  <div class="top">
+    <div class="brand"><span class="seal">分</span>Wakeru</div>
+    <button class="pts" id="ptsBtn"><i></i><b id="ptsN">0</b></button>
+  </div>
+
+<style>
+.snap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:22px 0 14px;height:min(40vh,270px);border-radius:24px;background:var(--card);border:2px dashed var(--line);text-align:center;padding:20px;position:relative;overflow:hidden}
+.snap input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.snap svg{width:60px;height:60px;color:var(--ai)}
+.snap b{font-size:20px}
+.snap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.or{display:flex;gap:8px}
+.or button{border:0;background:var(--ink);color:var(--bg);border-radius:14px;padding:0 18px;min-height:48px;font-weight:500;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button{border:1px solid var(--line);background:none;border-radius:99px;padding:8px 14px;min-height:40px;font-size:15px}
+.chips p{width:100%}
+#result{margin-top:28px;scroll-margin-top:16px}
+.status{padding:22px;border-radius:20px;background:var(--card);color:var(--soft)}
+.fix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.fix span{flex-basis:100%}.fix input{flex:1;min-height:42px;padding:8px 12px;font-size:16px}.fix button{border:1px solid var(--line);background:none;border-radius:12px;min-height:42px;padding:0 14px;flex:none}
+.item h2{font-size:26px;line-height:1.1;margin:0}
+.item .ja{margin-top:4px;font-size:16px}
+.parts{display:grid;gap:10px;margin-top:18px}
+.part{display:grid;grid-template-columns:8px minmax(0,1fr);gap:14px;padding:16px;border-radius:18px;background:var(--card)}
+.bar{border-radius:8px}
+.part h3{font-size:17px;font-weight:500}
+.bin{display:inline-flex;align-items:baseline;gap:8px;margin-top:6px;font-weight:700;font-size:18px;flex-wrap:wrap}
+.bin small{font-weight:400;font-size:14px;color:var(--soft)}
+.prep{margin-top:6px;font-size:15px}
+.when{margin-top:8px;font-size:14px;color:var(--soft)}
+.when b{color:var(--ink);font-weight:500}
+.tip{margin-top:14px;padding:14px 16px;border-left:3px solid var(--ai);font-size:15px}
+.badge{display:inline-block;margin-top:10px;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--card);color:var(--soft)}
+.badge.ok{color:var(--ai)}
+.reuse{margin-top:18px;padding:18px;border-radius:20px;background:color-mix(in srgb,var(--pet) 9%,var(--bg));border:1px solid color-mix(in srgb,var(--pet) 30%,transparent)}
+.rh{font-weight:700;font-size:18px;color:var(--pet)}
+.ri{padding:14px 0;border-top:1px solid color-mix(in srgb,var(--pet) 25%,transparent);margin-top:12px}
+.ri h3{font-size:17px;margin-top:4px}.ri p{font-size:15px;margin-top:4px}
+.val{font-weight:700;color:var(--pet)}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.links a{font-size:14px;color:var(--pet);border:1px solid color-mix(in srgb,var(--pet) 40%,transparent);border-radius:99px;padding:6px 12px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.kind{font-size:12px;font-weight:700;color:var(--pet)}
+.ri button{margin-top:10px;border:0;border-radius:12px;background:var(--pet);color:#fff;padding:8px 14px;min-height:44px;font-weight:700}
+.ri button:disabled{opacity:.65}
+.ask{margin-top:16px;padding:18px;border-radius:18px;border:1px solid var(--line)}
+.ask p.jp{font-size:20px;line-height:1.5;margin:6px 0}
+.ask button{border:1px solid var(--line);background:none;border-radius:12px;padding:8px 14px;min-height:44px;margin-top:8px}
+.done{margin-top:16px}
+.week{margin-top:40px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border-radius:14px;background:var(--card);padding:8px 4px 10px;text-align:center;min-height:96px}
+.day.today{outline:2px solid var(--ink)}
+.day b{display:block;font-size:13px}
+.day span{font-size:12px;color:var(--soft)}
+.dots{display:flex;flex-direction:column;gap:4px;margin-top:8px;align-items:center}
+.dot{font-size:11px;line-height:1.2;color:#fff;border-radius:6px;padding:2px 4px;width:100%}
+.todayCard{margin-top:16px}
+.todayCard .row2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.todayCard .row2:first-of-type{border-top:0}
+.todayCard button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px;min-height:44px;flex:none}
+.todayCard button:disabled{opacity:.6}
+</style>
+<section id="v-sort" data-view>
+  <h1>Which bin does this go in?</h1>
+  <p class="small" style="font-size:15px;margin-top:8px" id="hello"></p>
+  <label class="snap" id="snap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>
+    <b>Take a photo</b>
+    <span class="small">or choose one from your phone</span>
+    <input type="file" accept="image/*" capture="environment" id="photo" aria-label="Take or choose a photo">
+  </label>
+  <form class="or" id="typeForm">
+    <input id="typed" placeholder="Or type it: e.g. instant ramen cup" autocomplete="off">
+    <button>Sort</button>
+  </form>
+  <div class="chips" id="chips"><p class="small">Try a sample item:</p></div>
+  <section id="result" aria-live="polite"></section>
+
+  <section class="week">
+    <h2>This week's pickups</h2>
+    <div class="days" id="days"></div>
+    <div class="card todayCard" id="todayCard"></div>
+    <p class="small" style="margin-top:8px">Put bags out by 8:00 on pickup morning. <span id="daysNote"></span></p>
+  </section>
+</section>
+
+<style>
+.qhead{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 18px}
+.qbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-bottom:24px}
+.qbar i{display:block;height:100%;background:var(--ai);transition:width .3s}
+.qq{font-size:22px;line-height:1.3;font-weight:700}
+.opts{display:grid;gap:10px;margin-top:20px}
+.opts button{text-align:left;border:1px solid var(--line);background:none;border-radius:16px;padding:14px 16px;min-height:56px;font-size:16px}
+.opts button.right{border-color:var(--pet);background:color-mix(in srgb,var(--pet) 12%,transparent)}
+.opts button.wrong{border-color:var(--burn);background:color-mix(in srgb,var(--burn) 10%,transparent)}
+.why{margin-top:16px}
+.big{font-size:56px;font-weight:700;line-height:1;color:var(--ai)}
+</style>
+<section id="v-quiz" data-view hidden>
+  <button class="back" data-go="rewards">← Rewards</button>
+  <h1>Daily check</h1>
+  <p class="small" style="font-size:15px;margin-top:8px">5 questions. +10 points for each right answer, once a day.</p>
+  <div id="quiz" style="margin-top:24px"></div>
+</section>
+
+<style>
+.lvl{display:grid;gap:6px}
+.qcard{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;text-align:left;margin-top:14px;min-height:64px}
+.qcard span span{display:block}.plus{font-size:22px;color:var(--ai)}
+.back{border:0;background:none;color:var(--soft);padding:0;min-height:44px;margin-bottom:6px}
+.lvl .n{font-size:48px;font-weight:700;line-height:1}
+.prog{height:10px;border-radius:10px;background:var(--bg);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--gold)}
+.earn{display:grid;gap:0;margin-top:8px}
+.earn div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.earn div:first-child{border-top:0}
+.earn b{color:var(--gold);flex:none}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bd{text-align:center;padding:14px 8px;border-radius:18px;background:var(--card);font-size:13px}
+.bd .ic{width:48px;height:48px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:20px;font-weight:700;background:var(--line);color:var(--soft)}
+.bd.got .ic{background:var(--gold);color:#fff}
+.bd.got{color:var(--ink)}
+.bd:not(.got){color:var(--soft)}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.rw button{border:1px solid var(--line);background:none;border-radius:12px;padding:8px 12px;min-height:44px}
+.rw button:disabled{opacity:.5}
+.sec{margin-top:32px}
+.streak{display:flex;gap:16px;margin-top:14px}
+.streak div{flex:1}
+.streak b{display:block;font-size:26px}
+</style>
+<section id="v-rewards" data-view hidden>
+  <h1>Rewards</h1>
+  <div class="card" style="margin-top:20px">
+    <div class="lvl"><span class="small">Your level</span><span class="n" id="lvlName"></span><span class="ja" id="lvlJa"></span></div>
+    <div class="prog"><i id="lvlBar"></i></div>
+    <p class="small" style="margin-top:8px" id="lvlNext"></p>
+    <div class="streak"><div><b id="ptsBig">0</b><span class="small">points</span></div><div><b id="streakN">0</b><span class="small">day streak</span></div><div><b id="sortedN">0</b><span class="small">sorted</span></div><div><b id="reusedN">0</b><span class="small">reused</span></div></div>
+  </div>
+  <button class="card qcard" data-go="quiz"><span><b>Daily check · 5 questions</b><span class="small">Learn the rules, +10 per right answer</span></span><b class="plus">→</b></button>
+  <div class="sec"><h2>How to earn</h2>
+    <div class="earn">
+      <div><span>Reuse, give away or sell instead of throwing (もったいない)</span><b>+25</b></div>
+      <div><span>Put out the right bin on pickup day</span><b>+20</b></div>
+      <div><span>Sort an item and mark it done</span><b>+15</b></div>
+      <div><span>Quiz answer right</span><b>+10</b></div>
+      <div><span>Look up an item</span><b>+5</b></div>
+      <div><span>Daily streak bonus (3+ days)</span><b>+10</b></div>
+    </div>
+  </div>
+  <div class="sec"><h2>Badges</h2><div class="badges" id="badges"></div></div>
+  <div class="sec"><h2>Spend points</h2>
+    <p class="small">Example rewards, paid for by partner landlords and shops. Partners are not signed yet.</p>
+    <div id="rewards"></div>
+  </div>
+</section>
+
+<style>
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat .card b{display:block;font-size:34px;line-height:1.1}
+.up{color:var(--pet);font-size:13px;font-weight:700}
+.mist{display:grid;gap:10px}
+.mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.mi .tr{grid-column:1/-1;height:8px;border-radius:8px;background:var(--card);overflow:hidden}.mi .tr i{display:block;height:100%;background:var(--burn)}
+.notice{border-left:3px solid var(--ai);padding:12px 16px;background:var(--card);border-radius:0 14px 14px 0}
+.mgr{margin-top:32px;padding:20px;border-radius:20px;background:var(--ai);color:var(--bg)}
+.mgr p{margin-top:6px;opacity:.9}.mgr ul{margin:12px 0 0;padding-left:18px}.mgr li{margin:4px 0}
+</style>
+<section id="v-building" data-view hidden>
+  <h1 id="bName">Your building</h1>
+  <p class="small" style="font-size:15px;margin-top:6px">Sample data for the demo. Real numbers come from your building's residents.</p>
+  <div class="stat">
+    <div class="card"><span class="small">Sorted right this week</span><b>87%</b><span class="up">↑ from 71% last month</span></div>
+    <div class="card"><span class="small">Bags left with a sticker</span><b>3</b><span class="up">↓ from 9 last month</span></div>
+  </div>
+  <div class="sec"><h2>Most common mistakes this week</h2>
+    <div class="mist" id="mist"></div>
+    <button class="btn ghost" data-go="quiz" style="margin-top:16px">Take the daily check</button>
+  </div>
+  <div class="sec"><h2>From your building manager</h2>
+    <div class="notice"><b>Bags out by 8:00, not the night before.</b><p class="small" style="margin-top:4px">Crows have been opening bags left out overnight. Please use the net. カラス対策のため、前日の夜には出さないでください。</p></div>
+  </div>
+  <div class="mgr"><b>For building managers · 管理会社の方へ</b>
+    <p>Wakeru shows you this page for your whole building and sends every resident reminders on LINE.</p>
+    <ul><li>See which mistakes happen, and when</li><li>Fewer bags left behind and neighbour complaints</li><li>Less staff time answering "which bin?"</li></ul>
+    <p style="margin-top:12px"><b>From ¥300 per room / month.</b> Free for residents.</p>
+  </div>
+</section>
+
+<style>
+.ob label.calbtn,label.calbtn{display:flex;flex-direction:column;gap:2px;padding:16px;border-radius:16px;border:2px dashed var(--line);cursor:pointer;margin-top:16px}
+.calbtn b{color:var(--ai)}
+.row select{margin-top:4px;min-height:44px;padding:8px 12px}
+.row.bad .wd button{border-color:var(--burn)}
+.err{color:var(--burn);font-size:14px;font-weight:500}
+.row{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.wd{display:flex;gap:4px;flex-wrap:wrap}
+.wd button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;font-size:13px}
+.wd button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.line{display:flex;align-items:center;gap:14px}
+.line .lg{width:44px;height:44px;border-radius:12px;background:#06c755;color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+</style>
+<section id="v-me" data-view hidden>
+  <h1 id="meName">Me</h1>
+  <p class="small" style="font-size:15px;margin-top:6px" id="meWhere"></p>
+  <div class="card sec">
+    <div class="line"><div class="lg">LINE</div><div><b>Reminders on LINE</b><p class="small" id="lineMsg">Coming soon: a message the night before each pickup.</p></div></div>
+    <a class="btn" id="lineBtn" href="#" target="_blank" rel="noopener" style="text-align:center;line-height:54px;text-decoration:none;background:#06c755;color:#fff" hidden>Add Wakeru on LINE</a>
+    <button class="btn ghost" id="remind">Add bin days to my calendar</button>
+    <p class="small" id="remindNote" style="margin-top:6px">Your phone alerts you at 20:00 the night before.</p>
+  </div>
+  <div class="sec">
+    <h2>My ward</h2>
+    <select id="ward"></select>
+  </div>
+  <div class="sec">
+    <h2>My bin days</h2>
+    <label class="calbtn"><input type="file" accept="image/*" data-cal hidden><b>Snap your ward's garbage calendar</b><span class="small">AI reads it and fills in the days for you</span></label><p class="small calmsg" style="margin:6px 0 4px"></p>
+    <div id="rows"></div>
+  </div>
+  <button class="btn ghost sec" id="reset">Sign out and start over</button>
+  <p class="small" style="margin-top:24px">Rules differ by ward. Wakeru gives its best guidance; when unsure, check your ward's guide or ask your building manager.</p>
+</section>
+</main>
+
+<style>
+.askbtn{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));border:0;border-radius:99px;background:var(--ai);color:var(--bg);padding:0 20px;min-height:50px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.18);z-index:5}
+.sheet{position:fixed;inset:auto 0 0 0;max-height:84vh;display:none;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);z-index:8;max-width:620px;margin:0 auto}
+.sheet.open{display:flex}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.sheet .hd button{border:0;background:none;font-size:15px;min-height:44px}
+.msgs{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-height:220px}
+.m{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;font-size:15px}
+.m.me{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.m.bot{align-self:flex-start;background:var(--card)}
+.qs{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 8px}
+.qs button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font-size:14px;min-height:38px}
+.chatf{display:flex;gap:8px;padding:10px 18px calc(14px + env(safe-area-inset-bottom))}
+.chatf button{border:0;background:var(--ink);color:var(--bg);border-radius:14px;padding:0 16px;min-height:48px;flex:none}
+</style>
+<button class="askbtn" id="askBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18l-1.5 3 4-1.6A9 9 0 1 0 5 18z"/></svg>Ask</button>
+<div class="sheet" id="sheet" role="dialog" aria-label="Ask Wakeru">
+  <div class="hd"><b>Ask Wakeru <span class="ja">相談</span></b><button id="closeChat">Close</button></div>
+  <div class="msgs" id="msgs"><div class="m bot">Hi! Tell me what you're trying to throw away, or what went wrong (e.g. "my bag got a sticker and was left behind"). I know your ward's rules.</div></div>
+  <div class="qs" id="qs"></div>
+  <form class="chatf" id="chatf"><input id="chatIn" placeholder="Type your question…" autocomplete="off"><button>Send</button></form>
+</div>
+
+<nav class="tabs" id="tabs" hidden>
+  <button data-v="sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.6"/></svg>Sort</button>
+  <button data-v="building"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h1M11 8h1M8 12h1M11 12h1M8 16h1M11 16h1"/></svg>Building</button>
+  <button data-v="rewards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5"/></svg>Rewards</button>
+  <button data-v="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Me</button>
+</nav>
+
+<style>
+/* ===== Theme: 和紙と藍 (washi & indigo) — one font, one radius scale, one job per colour ===== */
+:root{--bg:light-dark(#f4f3ef,#111214);--surface:light-dark(#ffffff,#1a1b1e);--card:var(--surface);--ink:light-dark(#1b1b19,#ecebe6);--soft:light-dark(#6b6a64,#9d9c96);--line:light-dark(#e4e2db,#2a2b2f);
+--ai:light-dark(#22386a,#a9bdea);--indigo:#1e2f57;--moss:light-dark(#3d7a57,#79c29a);--gold:light-dark(#b07f22,#e0b45a);--shu:#d0442b;
+--burn:#c9553c;--plastic:#c49526;--pet:#3a878d;--cans:#3f62a6;--paper:#8a6e47;--nonburn:#6e7681;--hazard:#9b4878;--large:#5b5196;
+--r1:12px;--r2:18px;--r3:26px;--sh:0 1px 2px rgba(20,20,18,.04),0 8px 24px rgba(20,20,18,.06)}
+body{background:var(--bg);letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+h1{font-size:30px;letter-spacing:-.01em;line-height:1.12}
+h2{font-size:17px;font-weight:700;letter-spacing:.02em}
+.small{color:var(--soft)}
+input,select{background:var(--surface);border-color:var(--line);border-radius:var(--r1)}
+input:focus,select:focus{border-color:var(--ai)}
+.btn{border-radius:var(--r1);background:var(--ink);color:var(--bg);font-weight:700;letter-spacing:.02em;box-shadow:var(--sh)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.card,.status,.part,.day,.bd{background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh)}
+.card{border-radius:var(--r2)}
+/* header */
+.top{margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:.04em}
+.brand .seal{color:#fff;margin:0;font-weight:700}
+h1,h2,.qq{text-wrap:balance}
+.seal{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--shu);color:#fff;font-size:17px;font-weight:700;letter-spacing:0;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.pts{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);font-variant-numeric:tabular-nums;box-shadow:var(--sh)}
+.pts i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3d58a,var(--gold) 70%)}
+/* photo hero: indigo with seigaiha waves */
+.snap{background:var(--indigo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='white' stroke-opacity='.06' stroke-width='1.2'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='12'/%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='0' cy='0' r='19'/%3E%3Ccircle cx='0' cy='0' r='12'/%3E%3Ccircle cx='56' cy='0' r='26'/%3E%3Ccircle cx='56' cy='0' r='19'/%3E%3Ccircle cx='56' cy='0' r='12'/%3E%3C/g%3E%3C/svg%3E") repeat;border:0;border-radius:var(--r3);color:#fff;box-shadow:0 18px 40px rgba(30,47,87,.28);height:min(42vh,290px)}
+.snap svg{width:34px;height:34px;color:#fff;padding:20px;box-sizing:content-box;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.snap b{font-size:21px;letter-spacing:.02em}
+.snap .small{color:rgba(255,255,255,.72)}
+.or input{border-radius:var(--r1)}
+.or button{border-radius:var(--r1);background:var(--ink);color:var(--bg)}
+.chips button,.qs button,.opts button,.lang button,.wd button,.todayCard button,.ask button,.fix button,.rw button{background:var(--surface);border-color:var(--line)}
+.chips button{border-radius:99px;font-size:14px}
+.chips button:hover,.opts button:hover{border-color:var(--ink)}
+/* result */
+.item h2{font-size:28px;letter-spacing:-.01em}
+.part{border-radius:var(--r2)}
+.bin{font-size:17px}
+.tip{border-left-color:var(--ai);background:var(--surface);border-radius:0 var(--r1) var(--r1) 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.badge{background:var(--surface);border:1px solid var(--line)}
+.badge.ok{color:var(--ai);border-color:color-mix(in srgb,var(--ai) 35%,transparent)}
+.ask{background:var(--surface);border-color:var(--line);border-radius:var(--r2)}
+.reuse{background:var(--surface);border:1px solid color-mix(in srgb,var(--moss) 35%,var(--line));border-radius:var(--r2);box-shadow:var(--sh);position:relative;overflow:hidden}
+.reuse::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--moss)}
+.rh,.kind,.val{color:var(--moss)}
+.ri{border-top-color:var(--line)}
+.ri button{background:var(--moss);border-radius:var(--r1)}
+.links a{color:var(--moss);border-color:color-mix(in srgb,var(--moss) 35%,transparent)}
+/* week */
+.day{border-radius:var(--r1);box-shadow:none}
+.day.today{outline:0;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dot{border-radius:5px;font-weight:500}
+.todayCard .row2{border-top-color:var(--line)}
+/* tabs: frosted */
+.tabs{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--line)}
+.tabs button{font-size:12px;font-weight:500;letter-spacing:.03em;gap:4px}
+.tabs svg{width:24px;height:24px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page] svg{color:var(--ai);stroke-width:2.1}
+.askbtn{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-radius:99px;box-shadow:0 10px 28px rgba(20,20,18,.22);padding:0 18px 0 14px}
+.askbtn svg{width:20px;height:20px}
+.toast{background:var(--ink);color:var(--bg);font-size:14px;letter-spacing:.02em;box-shadow:var(--sh)}
+.sheet{background:var(--bg);border-color:var(--line)}
+.m.bot{background:var(--surface);border:1px solid var(--line)}
+/* onboarding */
+.steps i{height:3px}
+.steps i.on{background:var(--ai)}
+.kicker{color:var(--ai);letter-spacing:.04em}
+.ill{color:#fff;background:var(--indigo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='white' stroke-opacity='.06' stroke-width='1.2'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='12'/%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='0' cy='0' r='19'/%3E%3Ccircle cx='0' cy='0' r='12'/%3E%3Ccircle cx='56' cy='0' r='26'/%3E%3Ccircle cx='56' cy='0' r='19'/%3E%3Ccircle cx='56' cy='0' r='12'/%3E%3C/g%3E%3C/svg%3E") repeat;border-radius:var(--r3);padding:26px 18px;box-shadow:0 18px 40px rgba(30,47,87,.28);max-height:none}
+.ob{background:var(--bg)}
+.ob h1{font-size:30px}
+.idots i.on{background:var(--ai)}
+.three b{background:var(--surface);border:1px solid var(--line);color:var(--ai)}
+.lang button[aria-pressed=true],.wd button[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff}
+.calbtn{border-color:color-mix(in srgb,var(--ai) 35%,var(--line))!important;background:var(--surface)}
+/* building + rewards */
+.stat .card b{font-variant-numeric:tabular-nums}
+.up{color:var(--moss)}
+.mi .tr{background:var(--line)}
+.notice{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--ai)}
+.mgr{background:var(--indigo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='white' stroke-opacity='.06' stroke-width='1.2'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='19'/%3E%3Ccircle cx='28' cy='28' r='12'/%3E%3Ccircle cx='0' cy='0' r='26'/%3E%3Ccircle cx='0' cy='0' r='19'/%3E%3Ccircle cx='0' cy='0' r='12'/%3E%3Ccircle cx='56' cy='0' r='26'/%3E%3Ccircle cx='56' cy='0' r='19'/%3E%3Ccircle cx='56' cy='0' r='12'/%3E%3C/g%3E%3C/svg%3E") repeat;color:#fff;border-radius:var(--r3);box-shadow:0 18px 40px rgba(30,47,87,.24)}
+.lvl .n{letter-spacing:-.02em}
+.prog{background:var(--line)}
+.prog i{background:linear-gradient(90deg,#e6c06a,var(--gold))}
+.earn b{color:var(--gold)}
+.bd{border-radius:var(--r2)}
+.bd .ic{background:var(--bg);border:1px solid var(--line)}
+.bd.got .ic{background:radial-gradient(circle at 35% 30%,#f0cf7e,var(--gold) 70%);border:0}
+.qbar i{background:var(--ai)}
+.opts button{border-radius:var(--r1)}
+.big{color:var(--ai)}
+.line .lg{border-radius:var(--r1)}
+</style>
+<script>
+{
+/* ---------- Config ---------- */
+const LINE_URL=''; // paste the LINE add-friend link here once the LINE account exists
+const CATS={
+ burn:{en:'Burnable',ja:'燃やすごみ',c:'var(--burn)',days:[1,4]},
+ plastic:{en:'Plastic',ja:'プラスチック',c:'var(--plastic)',days:[3]},
+ pet:{en:'PET bottles',ja:'ペットボトル',c:'var(--pet)',days:[5]},
+ cans:{en:'Cans & glass bottles',ja:'びん・缶',c:'var(--cans)',days:[5]},
+ paper:{en:'Paper & cardboard',ja:'古紙',c:'var(--paper)',days:[2]},
+ nonburn:{en:'Non-burnable',ja:'燃やさないごみ',c:'var(--nonburn)',days:[6]},
+ hazard:{en:'Hazardous',ja:'有害ごみ',c:'var(--hazard)',days:[6]},
+ large:{en:'Oversized (book a pickup)',ja:'粗大ごみ',c:'var(--large)',days:[]},
+ takeback:{en:'Store or maker take-back',ja:'回収（区では収集しない）',c:'var(--ai)',days:[]}
+};
+const DEFAULT_DAYS=Object.fromEntries(Object.entries(CATS).map(([k,v])=>[k,[...v.days]]));
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WARDS=['Adachi','Arakawa','Bunkyo','Chiyoda','Chuo','Edogawa','Itabashi','Katsushika','Kita','Koto','Meguro','Minato','Nakano','Nerima','Ota','Setagaya','Shibuya','Shinagawa','Shinjuku','Suginami','Sumida','Taito','Toshima'];
+const VERIFIED={Bunkyo:{name:'Bunkyo-ku 文京区',src:'Bunkyo-ku official sorting list',rules:`Bunkyo-ku official rules (use these as ground truth):
+- Items roughly 30 cm or more on one side can be oversized (粗大ごみ): book with the Oversized Garbage Reception Centre, 03-5296-7000, paid sticker.
+- Umbrella 傘: non-burnable 不燃ごみ (not oversized).
+- Curtains: remove metal hooks (non-burnable), cut fabric small, burnable. Accordion curtains and blinds: oversized.
+- Desiccants and ice packs: burnable.
+- Plant pots: ceramic = non-burnable, plastic = plastic resources; over ~30 cm = oversized.
+- Cassette tape: burnable; plastic case = plastic resources.
+- Rubber hose, sheets: burnable, cut under 30 cm.
+- Fluorescent tubes: drop-off box at ward facilities; otherwise non-burnable day, separate, in original box or wrapped; mark キケン if broken.
+- Bags: ward drop-off box; dirty ones burnable.
+- Bicycles, furniture over ~30 cm, carpets: oversized.
+- Pill blister packs: marked metal only = non-burnable; no mark = burnable.
+- Electronics to non-burnable: remove batteries first, especially lithium-ion.
+- Mixed fabric/rubber + metal: separate if possible, otherwise go by the main material.`}};
+const BUILDINGS={DEMO:{name:'Demo Residence, Hongo',ward:'Bunkyo',days:{burn:[2,5],plastic:[3],pet:[4],cans:[4],paper:[4],nonburn:[1],hazard:[1],large:[]}}};
+const SAMPLES=[
+ {k:'PET bottle',r:{item:'Plastic drink bottle',item_ja:'ペットボトル',parts:[
+   {part:'Cap',cat:'plastic',prep:'Unscrew it.'},
+   {part:'Label',cat:'plastic',prep:'Pull the perforated strip. No strip? Leave it on.'},
+   {part:'Bottle',cat:'pet',prep:'Rinse, then crush flat.'}],
+   tip:'Why bother? The label and cap are a different plastic. Left on, the bottle often can\'t become a new bottle. It takes 3 seconds: twist the cap, pull the perforated strip. Glued-on labels with no strip can stay.',
+   reuse:[{kind:'reuse',idea:'Self-watering herb pot',how:'Cut it in half, flip the top into the bottom and run a cotton string through a hole in the cap. Grow basil or shiso on your windowsill.'},{kind:'reuse',idea:'Refill bottle',how:'Keep one and refill it with tap water instead of buying new drinks. Tokyo tap water is safe to drink.'}]}},
+ {k:'Instant ramen cup',r:{item:'Instant noodle cup',item_ja:'カップ麺の容器',parts:[
+   {part:'Cup',cat:'plastic',prep:'Rinse out soup and oil. If it will not come clean, it goes in Burnable.'},
+   {part:'Paper lid',cat:'burn',prep:'Nothing to do.'},
+   {part:'Leftover soup',cat:'burn',prep:'Never pour oil down the sink. Soak it up with paper first.'}],
+   tip:'Look for the プラ mark on the cup: it means plastic packaging.',
+   reuse:[{kind:'reuse',idea:'Regrow green onions',how:'Poke 3 holes in the bottom, add soil, and plant the white roots of supermarket negi. They regrow in about a week.'},{kind:'reuse',idea:'Desk organiser',how:'Rinse it and use it for pens, cables or hair ties.'}]}},
+ {k:'AA batteries',r:{item:'Dry-cell batteries',item_ja:'乾電池',parts:[
+   {part:'Batteries',cat:'hazard',prep:'Put them in a clear bag, separate from other trash.'}],
+   tip:'Rechargeable and lithium-ion batteries are different: never put them in trash. Take them to an electronics store recycling box.',
+   reuse:[{kind:'reuse',idea:'Use the last of the power',how:'Weak batteries still run a wall clock or TV remote for months. Test them there first.'},{kind:'reuse',idea:'Switch to rechargeables',how:'One set of rechargeable AAs replaces hundreds of throwaways. Most electronics stores sell them.'}]}},
+ {k:'Broken umbrella',r:{item:'Umbrella',item_ja:'傘',parts:[
+   {part:'Umbrella',cat:'nonburn',prep:'Close it and tie it. Wrap any sharp tips.'}],
+   tip:'Umbrellas are an exception in Bunkyo: even though they are longer than 30 cm, they go out as non-burnable, not oversized. No booking needed.',
+   reuse:[{kind:'give',idea:'Give it away if it still opens',how:'Post it free on ジモティー (Jimoty), Japan\'s local giveaway site. Someone nearby collects it.'},{kind:'reuse',idea:'Waterproof pouch',how:'The canopy fabric is waterproof. Cut it into a bike-seat cover or a wet-umbrella sleeve.'}],ward:'Bunkyo'}},
+ {k:'Pizza box',r:{item:'Pizza box',item_ja:'ピザの箱',parts:[
+   {part:'Clean cardboard',cat:'paper',prep:'Tear off the clean parts, flatten and tie with string.'},
+   {part:'Greasy parts',cat:'burn',prep:'Oily paper cannot be recycled.'}],
+   tip:'Paper goes out tied with string, not in a bag, in most wards.',
+   reuse:[{kind:'reuse',idea:'Plant or drawer tray',how:'Cut the clean lid into a flat tray for drawers or under small plant pots.'}]}},
+ {k:'Old laptop',r:{item:'Laptop',item_ja:'ノートパソコン',parts:[
+   {part:'Laptop',cat:'takeback',prep:'Back up and wipe your data first. Wards do not collect PCs: use the maker\'s PC recycling (look for the PCリサイクル mark) or a certified collector.'}],
+   tip:'Never put a laptop in non-burnable: the lithium battery can start a fire in the garbage truck.',
+   reuse:[{kind:'sell',idea:'Sell it, even if it is old',how:'Old laptops still sell for parts. Check what your model goes for on Mercari, or get an offer at a buy-back shop.'},{kind:'give',idea:'Give it to a student',how:'Post it free on ジモティー (Jimoty). Wipe your data first.'}]}},
+ {k:'Ice pack',r:{item:'Ice pack',item_ja:'保冷剤',parts:[
+   {part:'Ice pack',cat:'burn',prep:'Put it in as it is. No need to empty it.'}],
+   tip:'Throw it away as it is, no need to empty it.',
+   reuse:[{kind:'reuse',idea:'Keep it for later',how:'Refreeze it for lunch boxes, bumps or hot summer nights.'},{kind:'reuse',idea:'Room deodoriser',how:'Open it into a small cup in the shoe cupboard. The gel absorbs smells (tip from Bunkyo ward).'}],ward:'Bunkyo'}}
+];
+const QUIZ=[
+ {q:'In Bunkyo, where does a broken umbrella go?',o:['Oversized (book a pickup)','Non-burnable','Burnable','Plastic'],a:1,w:'Umbrellas are an exception: non-burnable, no booking, even though they are long.'},
+ {q:'An ice pack (保冷剤) goes in…',o:['Burnable','Non-burnable','Hazardous','Plastic'],a:0,w:'Bunkyo lists desiccants and ice packs as burnable.'},
+ {q:'A pill blister pack with no "metal" mark goes in…',o:['Non-burnable','Plastic','Burnable','Paper'],a:2,w:'Marked metal only = non-burnable. No mark = burnable.'},
+ {q:'How do you get rid of a bicycle?',o:['Leave it at the garbage area','Book an oversized pickup and buy a sticker','Non-burnable day','Burnable day'],a:1,w:'Bicycles are oversized garbage (粗大ごみ): book first, pay with a sticker.'},
+ {q:'Before putting a small electronic in non-burnable, you must…',o:['Wrap it in newspaper','Write your name on it','Remove the batteries','Break it into pieces'],a:2,w:'Take batteries out first, especially lithium-ion. They cause fires in garbage trucks.'},
+ {q:'A broken fluorescent tube should be marked with…',o:['キケン (danger)','ゴミ (garbage)','ワレモノ (fragile)','Nothing'],a:0,w:'Wrap it and write キケン so collectors do not get cut.'},
+ {q:'By what time should bags be out on pickup day?',o:['The night before','By 8:00','By noon','Any time that day'],a:1,w:'Put bags out by 8:00 on the morning of pickup, not the night before.'},
+ {q:'A plastic plant pot (under 30 cm) goes in…',o:['Plastic','Burnable','Non-burnable','Oversized'],a:0,w:'Plastic pots go to plastic resources. Ceramic pots are non-burnable.'}
+];
+const LEVELS=[[0,'Newcomer','新人'],[100,'Sorter','分別さん'],[300,'Good neighbour','ご近所の味方'],[700,'Sorting master','分別名人']];
+const BADGES=[
+ {id:'first',t:'First sort',ic:'1',f:s=>s.sorted>=1},
+ {id:'pet',t:'PET pro',ic:'P',f:s=>(s.cats.pet||0)>=3},
+ {id:'ace',t:'Quiz ace',ic:'5',f:s=>s.ace},
+ {id:'streak3',t:'3-day streak',ic:'3',f:s=>s.streak>=3},
+ {id:'early',t:'On time',ic:'8',f:s=>s.checkins>=1},
+ {id:'planner',t:'Planner',ic:'C',f:s=>s.planner},
+ {id:'mottainai',t:'Mottainai hero',ic:'M',f:s=>(s.reused||0)>=3}
+];
+const REWARDS=[[100,'¥100 konbini coupon','Partner konbini or café'],[200,'One free oversized-item sticker','Your landlord pays one 粗大ごみ fee'],[300,'¥500 off your share-house fee','Partner landlord'],[500,'A tree planted in your ward','Partner green charity'],[1000,'Building 分別名人 of the month','Your name on the building board + ¥2,000 gift card']];
+
+/* ---------- State ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+let S={};
+const FRESH=location.hash==='#welcome';
+try{if(FRESH)localStorage.removeItem('wakeru2');S=JSON.parse(localStorage.getItem('wakeru2')||'{}')}catch(e){}
+S=Object.assign({name:'',lang:'en',ward:'Bunkyo',building:'',days:DEFAULT_DAYS,pts:0,sorted:0,cats:{},streak:0,lastDay:'',checked:{},quizDay:'',ace:false,checkins:0,planner:false,lookups:{},done:false,weeks:{}},S);
+if(!S.weeks)S.weeks={};
+const applyDays=()=>{for(const k in CATS)CATS[k].days=S.days[k]||[]};applyDays();
+const save=()=>{try{localStorage.setItem('wakeru2',JSON.stringify(S))}catch(e){}};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function award(n,why){
+  const today=ymd(new Date());
+  if(S.lastDay!==today){const y=new Date();y.setDate(y.getDate()-1);S.streak=S.lastDay===ymd(y)?S.streak+1:1;S.lastDay=today;if(S.streak>=3){S.pts+=10;why+=' · streak +10'}}
+  const before=BADGES.filter(b=>b.f(S)).length;
+  S.pts+=n;save();paintPts();toast(`+${n} ${why}`);
+  const after=BADGES.filter(b=>b.f(S));if(after.length>before)setTimeout(()=>toast(`Badge: ${after[after.length-1].t}`),1900);
+}
+const paintPts=()=>{$('#ptsN').textContent=S.pts};
+
+/* ---------- Onboarding ---------- */
+let step=0;
+function showStep(i){step=i;$$('#ob [data-s]').forEach(d=>d.hidden=+d.dataset.s!==i);$('#steps').style.visibility=i===0?'hidden':'visible';$$('#steps i').forEach((b,j)=>b.classList.toggle('on',j<=i-1));window.scrollTo(0,0);
+  if(i===3){$('#daysLead').textContent=S.building?`We loaded the days for ${S.building}. Change any that look wrong.`:"Tap the days each type is collected. Copy them from your ward's calendar (ゴミ収集カレンダー).";drawRows('#obRows')}}
+$$('[data-next]').forEach(b=>b.onclick=()=>{
+  if(step===1){const n=$('#name').value.trim();if(!n){$('#name').focus();return}S.name=n}
+  if(step===2){S.ward=$('#obWard').value}
+  save();showStep(step+1)});
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.lang=b.dataset.l;$$('#lang button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('#code').oninput=e=>{const c=e.target.value.trim().toUpperCase(),b=BUILDINGS[c];
+  if(b){S.building=b.name;S.ward=b.ward;S.days=JSON.parse(JSON.stringify(b.days));applyDays();$('#obWard').value=b.ward;$('#codeMsg').textContent=`✓ ${b.name} · ${b.ward}-ku. Bin days loaded.`}
+  else{S.building='';$('#codeMsg').textContent=c?'Code not found. Choose your ward below.':''}};
+$('#finish').onclick=()=>{const m=missing();if(m.length){drawRows('#obRows',Object.fromEntries(m.map(k=>[k,'Choose at least one day.'])));$('#obRows-'+m[0]).scrollIntoView({behavior:'smooth',block:'center'});return}S.done=true;save();start()};
+const wardOpts=WARDS.map(w=>`<option value="${w}">${w}-ku${VERIFIED[w]?' ✓ verified rules':''}</option>`).join('');
+$('#obWard').innerHTML=wardOpts;$('#ward').innerHTML=wardOpts;
+
+const intro=$('#intro'),slides=()=>Math.round(intro.scrollLeft/intro.clientWidth);
+intro.addEventListener('scroll',()=>{const k=slides();$$('#idots i').forEach((d,j)=>d.classList.toggle('on',j===k));$('#introNext').textContent=k===2?'Set up my home':'Next'},{passive:true});
+$('#introNext').onclick=()=>{const k=slides();if(k<2)intro.scrollTo({left:(k+1)*intro.clientWidth,behavior:'smooth'});else showStep(1)};
+$('#introSkip').onclick=()=>showStep(1);
+intro.tabIndex=0;
+intro.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#introNext').click();if(e.key==='ArrowLeft')intro.scrollBy({left:-intro.clientWidth,behavior:'smooth'})});
+
+/* ---------- Views ---------- */
+const VIEWS=['sort','building','quiz','rewards','me'];
+function go(v){if(!VIEWS.includes(v))v='sort';$$('[data-view]').forEach(s=>s.hidden=s.id!=='v-'+v);
+  $$('#tabs button').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v);window.scrollTo(0,0);
+  if(v==='quiz')startQuiz();if(v==='building')drawBuilding();if(v==='rewards')drawRewards();if(v==='me')drawMe();if(v==='sort')drawSort()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+$('#ptsBtn').onclick=()=>go('rewards');
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+addEventListener('hashchange',()=>{if(location.hash==='#welcome'){location.reload();return}if(S.done)go(location.hash.slice(1))});
+function start(){$('#ob').hidden=true;$('#app').hidden=false;$('#tabs').hidden=false;$('#askBtn').hidden=false;paintPts();go(location.hash.slice(1)||'sort')}
+
+/* ---------- Sort ---------- */
+const MAXD={burn:3},OPTIONAL=['hazard'],WK={all:'Every week','13':'1st & 3rd week','24':'2nd & 4th week'};
+const weekOK=(t,k)=>{const w=S.weeks[k]||'all',n=Math.ceil(t.getDate()/7);return w==='all'||(w==='13'?(n===1||n===3):(n===2||n===4))};
+const picks=(t,k)=>CATS[k].days.includes(t.getDay())&&weekOK(t,k);
+function nextDay(cat){
+  const d=CATS[cat]?.days||[];
+  if(!d.length)return cat==='large'?'Book a pickup with your ward first, then buy a sticker at a konbini.':cat==='takeback'?'Not collected by the ward. Take it back to a store, the maker, or a certified collector.':'Check your ward calendar.';
+  const now=new Date();
+  for(let i=0;i<36;i++){const t=new Date(now);t.setDate(now.getDate()+i);
+    if(picks(t,cat)){if(i===0&&now.getHours()>=8)continue;
+      const lbl=i===0?'Today':i===1?'Tomorrow':WD[t.getDay()];
+      return `Next pickup: <b>${lbl}, ${t.getDate()} ${t.toLocaleString('en',{month:'short'})}</b> by 8:00`}}
+  return '';
+}
+let last=null;
+function render(r,demo){
+  last=r;const parts=(r.parts||[]).filter(p=>CATS[p.cat]);
+  const key=(r.item||'').toLowerCase(),today=ymd(new Date());
+  if(S.lookups[key]!==today){S.lookups[key]=today;award(5,'looked it up')}
+  const ask=`「${r.item_ja||r.item}」は、どのごみの日に出せばいいですか？`;
+  const verified=r.ward&&VERIFIED[r.ward]&&r.ward===S.ward;
+  $('#result').innerHTML=`
+   <div class="item"><h2>${esc(r.item)}</h2><p class="ja">${esc(r.item_ja)}</p>
+     <form class="fix" id="fixF"><span class="small">Not a ${esc(String(r.item).toLowerCase())}?</span><input id="fixIn" placeholder="Type what it really is" autocomplete="off"><button>Fix</button></form></div>
+   ${(r.reuse||[]).length?`<div class="reuse"><p class="rh">Before you throw it · <span lang="ja">もったいない</span></p><p class="small">Give it a second life and earn more points.</p>
+     ${r.reuse.slice(0,3).map((x,i)=>`<div class="ri"><span class="kind">${esc({reuse:'Reuse',give:'Give away',sell:'Sell'}[x.kind]||'Reuse')}</span><h3>${esc(x.idea)}</h3><p>${esc(x.how)}</p>${x.kind==='sell'?`${x.value?`<p class="val">Could sell for ${esc(x.value)} <span class="small">(AI estimate)</span></p>`:''}<div class="links"><a href="https://jp.mercari.com/search?keyword=${encodeURIComponent(r.item_ja||r.item)}" target="_blank" rel="noopener">Prices on Mercari</a><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('リサイクルショップ 買取')}" target="_blank" rel="noopener">Buy-back shops near me</a></div>`:''}${x.kind==='give'?`<div class="links"><a href="https://jmty.jp/" target="_blank" rel="noopener">Open Jimoty</a></div>`:''}<button data-ru="${i}" ${S.reusedToday?.[key]?'disabled':''}>${S.reusedToday?.[key]?'Chosen ✓':"I'll do this · +25"}</button></div>`).join('')}
+     <p class="small" style="margin-top:10px">Or throw it away correctly:</p></div>`:''}
+   <div class="parts">${parts.map(p=>{const c=CATS[p.cat];return `
+     <div class="part"><div class="bar" style="background:${c.c}"></div><div>
+       <h3>${esc(p.part)}</h3>
+       <div class="bin" style="color:${c.c}">${c.en}<small>${c.ja}</small></div>
+       <p class="prep">${esc(p.prep)}</p>
+       <p class="when">${nextDay(p.cat)}</p></div></div>`}).join('')}</div>
+   ${r.tip?`<p class="tip">${esc(r.tip)}</p>`:''}
+   ${verified?`<span class="badge ok">✓ Checked against ${esc(VERIFIED[r.ward].src)}</span>`:`<span class="badge">AI guidance${VERIFIED[S.ward]?'':` · ${esc(S.ward)} rules not verified yet`}</span>`}
+   <button class="btn done" id="doneBtn">I sorted it · +15</button>
+   <div class="ask"><p class="small">Still unsure? Show this to your building manager:</p>
+     <p class="jp" lang="ja">${esc(ask)}</p>
+     <p class="small">"Which garbage day should I put out the ${esc(String(r.item).toLowerCase())}?"</p>
+     <button id="copyAsk">Copy Japanese</button></div>
+   ${demo?'<p class="small" style="margin-top:12px">Sample answer, built in for the demo.</p>':''}`;
+  $('#fixF').onsubmit=e=>{e.preventDefault();const v=$('#fixIn').value.trim();if(v)ask(v)};
+  $('#copyAsk').onclick=e=>{navigator.clipboard?.writeText(ask).then(()=>e.target.textContent='Copied',()=>{})};
+  $$('[data-ru]').forEach(b=>b.onclick=()=>{S.reusedToday=S.reusedToday||{};if(S.reusedToday[key])return;S.reusedToday[key]=today;S.reused=(S.reused||0)+1;
+    $$('[data-ru]').forEach(x=>{x.disabled=true;x.textContent=x===b?'Chosen ✓':"I'll do this · +25"});award(25,'mottainai!')});
+  $('#doneBtn').onclick=e=>{e.target.disabled=true;e.target.textContent='Sorted ✓';S.sorted++;parts.forEach(p=>S.cats[p.cat]=(S.cats[p.cat]||0)+1);award(15,'sorted right')};
+  $('#result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const status=t=>{$('#result').innerHTML=`<div class="status">${t}</div>`;$('#result').scrollIntoView({behavior:'smooth',block:'start'})};
+
+let sample=null,imgOK=false;
+(async()=>{try{sample=await window.claude?.use?.('sample');if(sample){const l=await sample.limits?.();imgOK=!!l?.images}}catch(e){sample=null}})();
+const wardCtx=w=>w?(VERIFIED[w]?`They live in ${VERIFIED[w].name}, Tokyo.\n${VERIFIED[w].rules}`:`They live in ${w}-ku, Tokyo; follow that ward's rules if you know them, otherwise typical Tokyo 23-ward rules.`):'Follow typical Tokyo 23-ward rules.';
+const PROMPT=(what,ward)=>`You help foreign residents in Japan sort household garbage correctly. ${wardCtx(ward)}
+Item: ${what}
+Split the item into the parts a resident must separate (e.g. cap, label, bottle). For each part pick exactly one category key from: burn (burnable), plastic (plastic packaging/resources), pet (PET drink bottles), cans (cans and glass bottles), paper (paper and cardboard), nonburn (non-burnable: metal, ceramics, small appliances), hazard (dry batteries, spray cans, lighters, fluorescent bulbs), large (oversized, needs booking), takeback (not collected by the ward: PCs, TVs, fridges, washing machines, air conditioners, lithium-ion and rechargeable batteries; returned to stores, makers or certified collectors).
+Give one short practical prep step per part (rinse, peel, flatten, tie). Add one short tip that anticipates a mistake foreigners commonly make with this item. If the image is not a household item, set item to "Not sure" and parts to [].
+Also give 1-3 better options than throwing it away (mottainai): practical reuse ideas for a small Tokyo apartment, or ways to give/sell it in Japan (ジモティー Jimoty giveaways, Mercari, 2nd Street or Book Off, ward reuse drop-offs, store take-back boxes). kind is "reuse", "give" or "sell". Skip anything unsafe or unhygienic.
+Reply with JSON only: {"item":"English name","item_ja":"Japanese name","parts":[{"part":"...","cat":"key","prep":"..."}],"tip":"...","reuse":[{"kind":"reuse","idea":"short title","how":"one or two sentences","value":"for sell only: rough second-hand price range in yen, e.g. ¥1,000–¥3,000, or empty"}]}`;
+async function ask(what,blob){
+  if(!sample){status('Live AI is not available on this device. Tap a sample item above to see how Wakeru works.');return}
+  status('Looking closely… 見ています');
+  try{
+    const opts={modelTier:'default'};if(blob&&imgOK)opts.images=[blob];
+    let r;
+    if(sample.json)r=await sample.json(PROMPT(what,S.ward),opts);
+    else{const o=await sample(PROMPT(what,S.ward),opts);r=JSON.parse(o.text.replace(/^[^{]*/,'').replace(/[^}]*$/,''))}
+    if(!r||!r.item)throw 0;
+    if(!r.parts?.length){status('Hmm, I could not tell what that is. Try a closer photo or type its name.');return}
+    if(VERIFIED[S.ward])r.ward=S.ward;
+    render(r,false);
+  }catch(e){
+    if(e?.code==='not_granted'){sample=null;status('Live AI was not allowed. Tap a sample item to see how it works.')}
+    else if(e?.code==='rate_limited')status('Busy for a moment. Please try again in a minute.');
+    else status('Something went wrong. Try again, or type the item name.');
+  }
+}
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const m=1024,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>res(b||file),'image/jpeg',.85)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+$('#photo').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('#snap img')?.remove();const im=new Image();im.src=URL.createObjectURL(f);im.alt='Your photo';$('#snap').prepend(im);
+  if(sample&&!imgOK){status('Photos are not available here. Type the item name instead.');return}
+  ask('the item in the photo',await shrink(f));
+};
+$('#typeForm').onsubmit=e=>{e.preventDefault();const v=$('#typed').value.trim();if(!v)return;
+  const s=SAMPLES.find(x=>x.k.toLowerCase()===v.toLowerCase());s?render(s.r,true):ask(v)};
+$('#chips').insertAdjacentHTML('beforeend',SAMPLES.map((s,i)=>`<button data-i="${i}">${esc(s.k)}</button>`).join(''));
+$('#chips').onclick=e=>{const i=e.target.dataset?.i;if(i!=null)render(SAMPLES[i].r,true)};
+
+function drawSort(){
+  $('#hello').textContent=`Hi ${S.name||'there'} · ${S.building||S.ward+'-ku'}`;
+  const now=new Date(),start=new Date(now);start.setDate(now.getDate()-((now.getDay()+6)%7));
+  $('#days').innerHTML=[...Array(7)].map((_,i)=>{const t=new Date(start);t.setDate(start.getDate()+i);
+    const cs=Object.keys(CATS).filter(k=>picks(t,k)).map(k=>CATS[k]);
+    return `<div class="day${t.toDateString()===now.toDateString()?' today':''}"><b>${WD[t.getDay()]}</b><span>${t.getDate()}</span>
+     <div class="dots">${cs.map(c=>`<div class="dot" style="background:${c.c}">${esc(c.en.split(' ')[0])}</div>`).join('')}</div></div>`}).join('');
+  const today=ymd(now),todays=Object.entries(CATS).filter(([k])=>picks(now,k));
+  $('#todayCard').innerHTML=todays.length?`<p class="small" style="margin-bottom:4px">Today's pickup · check in for points</p>`+todays.map(([k,c])=>{const got=S.checked[today+k];
+    return `<div class="row2"><span><b style="color:${c.c}">${c.en}</b> <span class="ja">${c.ja}</span></span><button data-ci="${k}" ${got?'disabled':''}>${got?'Done ✓':'I put it out · +20'}</button></div>`}).join('')
+    :`<p class="small">No pickup today. Next: ${Object.entries(CATS).filter(([,c])=>c.days.length).map(([k,c])=>c.en+' '+nextDay(k).replace(/<[^>]+>/g,'').replace('Next pickup: ','')).slice(0,2).join(' · ')}</p>`;
+  $('#daysNote').textContent=S.building?`Days for ${S.building} (demo building).`:'Sample schedule — set your own in Me.';
+}
+$('#todayCard').onclick=e=>{const b=e.target.closest('[data-ci]');if(!b)return;const k=ymd(new Date())+b.dataset.ci;if(S.checked[k])return;S.checked[k]=1;S.checkins++;b.disabled=true;b.textContent='Done ✓';award(20,'on time')};
+
+/* ---------- Quiz ---------- */
+let qs=[],qi=0,qright=0;
+function startQuiz(){qs=[...QUIZ].sort(()=>Math.random()-.5).slice(0,5);qi=0;qright=0;drawQ()}
+function drawQ(){
+  if(qi>=qs.length){
+    const today=ymd(new Date()),first=S.quizDay!==today;
+    if(qright===5)S.ace=true;
+    if(first&&qright){S.quizDay=today;award(qright*10,'quiz')}else save();
+    $('#quiz').innerHTML=`<div class="card" style="text-align:center;padding:32px 18px"><div class="big">${qright}/5</div>
+      <p style="margin-top:10px">${qright===5?'Perfect. 分別名人!':qright>=3?'Nice work. You know your bins.':'Good start. Try again tomorrow.'}</p>
+      <p class="small" style="margin-top:6px">${first&&qright?`+${qright*10} points earned`:'Points already earned today. Practice as much as you like.'}</p></div>
+      <button class="btn" id="again">Play again</button>`;
+    $('#again').onclick=startQuiz;return}
+  const q=qs[qi];
+  $('#quiz').innerHTML=`<div class="qhead"><span class="small">Question ${qi+1} of 5</span><span class="small">${qright} right</span></div>
+    <div class="qbar"><i style="width:${qi/5*100}%"></i></div>
+    <p class="qq">${esc(q.q)}</p>
+    <div class="opts">${q.o.map((o,i)=>`<button data-o="${i}">${esc(o)}</button>`).join('')}</div><div id="why"></div>`;
+  $('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||$('.opts').dataset.done)return;$('.opts').dataset.done=1;
+    const i=+b.dataset.o,ok=i===q.a;if(ok)qright++;
+    $$('.opts button').forEach((x,j)=>{if(j===q.a)x.classList.add('right');else if(j===i)x.classList.add('wrong')});
+    $('#why').innerHTML=`<p class="tip why"><b>${ok?'Right.':'Not quite.'}</b> ${esc(q.w)}</p><button class="btn" id="nextQ">${qi===4?'See score':'Next'}</button>`;
+    $('#nextQ').onclick=()=>{qi++;drawQ()}};
+}
+
+/* ---------- Building ---------- */
+const MIST=[['PET bottle labels left on',42],['Batteries in burnable',23],['Bags out the night before',18],['Pizza boxes in paper',11]];
+function drawBuilding(){$('#bName').textContent=S.building||`Your building · ${S.ward}-ku`;
+  $('#mist').innerHTML=MIST.map(([t,n])=>`<div class="mi"><span>${esc(t)}</span><b>${n}%</b><div class="tr"><i style="width:${n*2}%"></i></div></div>`).join('')}
+
+/* ---------- Rewards ---------- */
+function drawRewards(){
+  let li=0;LEVELS.forEach((l,i)=>{if(S.pts>=l[0])li=i});
+  const cur=LEVELS[li],nx=LEVELS[li+1];
+  $('#lvlName').textContent=cur[1];$('#lvlJa').textContent=cur[2];
+  $('#lvlBar').style.width=nx?`${(S.pts-cur[0])/(nx[0]-cur[0])*100}%`:'100%';
+  $('#lvlNext').textContent=nx?`${nx[0]-S.pts} points to ${nx[1]} (${nx[2]})`:'Top level reached.';
+  $('#ptsBig').textContent=S.pts;$('#streakN').textContent=S.streak;$('#sortedN').textContent=S.sorted;$('#reusedN').textContent=S.reused||0;
+  $('#badges').innerHTML=BADGES.map(b=>`<div class="bd${b.f(S)?' got':''}"><div class="ic">${b.ic}</div>${esc(b.t)}</div>`).join('');
+  $('#rewards').innerHTML=REWARDS.map(([p,t,w])=>`<div class="rw"><div><b>${esc(t)}</b><p class="small">${p} points · ${esc(w)}</p></div><button disabled>${S.pts>=p?'Coming soon':`Need ${p-S.pts}`}</button></div>`).join('');
+}
+
+/* ---------- Calendar photo reader ---------- */
+$$('[data-cal]').forEach(inp=>inp.onchange=async e=>{
+  const f=e.target.files[0],msg=inp.closest('label').nextElementSibling;if(!f)return;
+  if(!sample||!imgOK){msg.textContent='Reading photos needs a Claude sign-in on this device. Tap the days below instead.';return}
+  msg.textContent='Reading your calendar… カレンダーを読んでいます';
+  try{
+    const r=await sample.json(`This is a photo of a Japanese municipal garbage collection calendar or leaflet${S.ward?` (${S.ward}-ku, Tokyo)`:''}. Work out which weekdays each type is collected. Weekdays are numbers: 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat. Map types to keys: burn (可燃ごみ/燃やすごみ), plastic (プラスチック/プラ資源), pet (ペットボトル), cans (びん・缶), paper (古紙/資源), nonburn (不燃ごみ/燃やさないごみ), hazard (有害ごみ/危険ごみ, often same day as non-burnable). If a type is only collected on some weeks (e.g. 第1・第3土曜), still give the weekday and set weeks for that type to "13" (1st & 3rd) or "24" (2nd & 4th). If you cannot read a calendar, return {"ok":false}.
+Reply with JSON only: {"ok":true,"days":{"burn":[1,4],"plastic":[3],"pet":[5],"cans":[5],"paper":[2],"nonburn":[6],"hazard":[6]},"weeks":{"nonburn":"all","hazard":"all"},"note":"short English note on anything monthly or unclear"}`,{images:[await shrink(f)],modelTier:'default'});
+    if(!r?.ok||!r.days)throw 0;
+    for(const k in r.days)if(DAYKEYS.includes(k)&&Array.isArray(r.days[k])){CATS[k].days=[...new Set(r.days[k].filter(d=>d>=0&&d<7))].sort().slice(0,MAXD[k]||2);S.days[k]=CATS[k].days}
+    for(const k in (r.weeks||{}))if(WK[r.weeks[k]])S.weeks[k]=r.weeks[k];
+    save();drawRows('#obRows');drawRows('#rows');
+    msg.textContent='✓ Filled from your photo. Please check them.'+(r.note?' Note: '+r.note:'');
+  }catch(err){msg.textContent=err?.code==='rate_limited'?'Busy, try again in a minute.':'Could not read that photo. Try a clearer, flatter shot, or tap the days below.'}
+});
+
+/* ---------- Me ---------- */
+const DAYKEYS=['burn','plastic','pet','cans','paper','nonburn','hazard'];
+const missing=()=>DAYKEYS.filter(k=>!OPTIONAL.includes(k)&&!CATS[k].days.length);
+function drawRows(sel,err){
+  $(sel).innerHTML=DAYKEYS.map(k=>{const c=CATS[k],mx=MAXD[k]||2,bad=err&&err[k];return `<div class="row${bad?' bad':''}" id="${sel.slice(1)}-${k}"><div><b style="color:${c.c}">${c.en}</b> <span class="ja">${c.ja}</span> <span class="small">· up to ${mx} days${OPTIONAL.includes(k)?', optional':''}</span></div>
+   <div class="wd">${WD.map((w,i)=>`<button data-k="${k}" data-d="${i}" aria-pressed="${c.days.includes(i)}">${w}</button>`).join('')}</div>
+   ${['nonburn','hazard'].includes(k)?`<select data-w="${k}" aria-label="${c.en} weeks">${Object.entries(WK).map(([v,t])=>`<option value="${v}"${(S.weeks[k]||'all')===v?' selected':''}>${t}</option>`).join('')}</select>`:''}
+   ${bad?`<p class="err">${esc(bad)}</p>`:''}</div>`}).join('');
+}
+const toggleDay=sel=>e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k,d=+b.dataset.d,c=CATS[k],mx=MAXD[k]||2;
+  if(c.days.includes(d)){c.days=c.days.filter(x=>x!==d)}
+  else{if(c.days.length>=mx){drawRows(sel,{[k]:`${c.en} is collected at most ${mx} day${mx>1?'s':''} a week. Tap a chosen day to remove it first.`});return}c.days=[...c.days,d].sort()}
+  S.days[k]=c.days;save();drawRows(sel,!c.days.length&&!OPTIONAL.includes(k)?{[k]:'Choose at least one day.'}:null)};
+const weekChange=sel=>e=>{const t=e.target.closest('[data-w]');if(!t)return;S.weeks[t.dataset.w]=t.value;save()};
+$('#obRows').onchange=weekChange('#obRows');$('#rows').onchange=weekChange('#rows');
+$('#obRows').onclick=toggleDay('#obRows');$('#rows').onclick=toggleDay('#rows');
+function drawMe(){
+  $('#meName').textContent=S.name||'Me';$('#meWhere').textContent=(S.building?S.building+' · ':'')+S.ward+'-ku';
+  $('#ward').value=S.ward;drawRows('#rows');
+  if(LINE_URL){$('#lineBtn').href=LINE_URL;$('#lineBtn').hidden=false;$('#lineMsg').textContent='Get a message the night before each pickup.'}
+}
+$('#ward').onchange=e=>{S.ward=e.target.value;S.building='';save();drawMe()};
+$('#reset').onclick=()=>{if(!$('#reset').dataset.sure){$('#reset').dataset.sure=1;$('#reset').textContent='Tap again to erase points and settings';return}
+  try{localStorage.removeItem('wakeru2')}catch(e){}location.hash='';location.reload()};
+
+/* ---------- Chat ---------- */
+const QS=['My bag was left with a sticker. Why?','Where do I throw a broken mirror?','How do I book oversized pickup?','I missed pickup day. What now?'];
+$('#qs').innerHTML=QS.map(q=>`<button>${esc(q)}</button>`).join('');
+let chat=[],busy=false;
+const addMsg=(t,who)=>{const d=document.createElement('div');d.className='m '+who;d.textContent=t;$('#msgs').append(d);$('#msgs').scrollTop=1e9;return d};
+$('#askBtn').onclick=()=>{$('#sheet').classList.add('open');$('#chatIn').focus()};
+$('#closeChat').onclick=()=>$('#sheet').classList.remove('open');
+$('#qs').onclick=e=>{if(e.target.tagName==='BUTTON')send(e.target.textContent)};
+$('#chatf').onsubmit=e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(v){$('#chatIn').value='';send(v)}};
+async function send(q){
+  if(busy)return;addMsg(q,'me');
+  if(!sample){addMsg('Live chat needs a Claude sign-in on this device. In the full product this runs for everyone.','bot');return}
+  busy=true;const d=addMsg('…','bot');
+  const sys=`You are Wakeru, a calm, kind helper for foreign residents in Japan who are confused about garbage rules. The user's name is ${S.name||'unknown'}. ${wardCtx(S.ward)}
+Their collection days: ${Object.values(CATS).map(c=>`${c.en}: ${c.days.map(x=>WD[x]).join('/')||'by booking'}${S.weeks[Object.keys(CATS).find(k=>CATS[k]===c)]&&S.weeks[Object.keys(CATS).find(k=>CATS[k]===c)]!=='all'?' ('+WK[S.weeks[Object.keys(CATS).find(k=>CATS[k]===c)]]+')':''}`).join('; ')}. Today is ${WD[new Date().getDay()]} ${new Date().toLocaleDateString('en-GB')}.
+${last?`They last looked up: ${last.item}.`:''}
+Answer in 2-5 short sentences of plain English. Anticipate the next thing they will need (the day, how to prepare it, the Japanese word to look for). If it involves talking to someone, give one short polite Japanese sentence they can show. If you are not sure about their ward, say so and tell them who to ask. No markdown.`;
+  chat.push({role:'user',content:q});
+  const msgs=chat.map((m,i)=>i===0?{role:'user',content:sys+'\n\nQuestion: '+m.content}:m);
+  try{const o=await sample(msgs,{cache:false,modelTier:'default',onText:({text})=>{d.textContent=text}});d.textContent=o.text;chat.push({role:'assistant',content:o.text})}
+  catch(e){chat.pop();d.textContent=e?.code==='rate_limited'?'Busy for a moment, please try again in a minute.':'Sorry, something went wrong. Please try again.';if(e?.code==='not_granted')sample=null}
+  busy=false;
+}
+
+/* ---------- Calendar (.ics) ---------- */
+let dl=null;
+(async()=>{try{dl=await window.claude?.use?.('downloads')}catch(e){}if(!dl){$('#remind').hidden=true;$('#remindNote').textContent='Calendar reminders work when you are signed in.'}})();
+$('#remind').onclick=async()=>{
+  const BY=['SU','MO','TU','WE','TH','FR','SA'],now=new Date(),p=n=>String(n).padStart(2,'0');
+  const ev=Object.entries(CATS).filter(([,c])=>c.days.length).map(([k,c])=>{
+    const d=new Date(now);let g=0;while(!picks(d,k)&&g++<60)d.setDate(d.getDate()+1);const w=S.weeks[k]||'all';
+    const ds=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}`;
+    return ['BEGIN:VEVENT',`UID:wakeru-${k}@wakeru`,`DTSTAMP:${ds}T000000`,`DTSTART;TZID=Asia/Tokyo:${ds}T070000`,`DTEND;TZID=Asia/Tokyo:${ds}T080000`,
+      w==='all'?`RRULE:FREQ=WEEKLY;BYDAY=${c.days.map(x=>BY[x]).join(',')}`:`RRULE:FREQ=MONTHLY;BYDAY=${c.days.flatMap(x=>(w==='13'?[1,3]:[2,4]).map(n=>n+BY[x])).join(',')}`,`SUMMARY:${c.en} ${c.ja} - out by 8:00`,
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:Tomorrow: ${c.en} (${c.ja}). Put it out by 8:00.`,'TRIGGER:-PT11H','END:VALARM','END:VEVENT'].join('\r\n')});
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wakeru//EN',...ev,'END:VCALENDAR'].join('\r\n');
+  try{await dl.save({filename:'wakeru-bin-days.ics',data:new Blob([ics],{type:'text/calendar'})});$('#remindNote').textContent='Saved. Open the file to add it to your calendar.';if(!S.planner){S.planner=true;award(10,'planner badge')}}
+  catch(e){$('#remindNote').textContent='Not saved. Tap again to retry.'}
+};
+
+/* ---------- Boot ---------- */
+$('#obWard').value=S.ward;
+if(S.done&&!FRESH)start();else{$('#ob').hidden=false;showStep(0);if(FRESH)history.replaceState(null,'','#start')}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1e2f57">
+<title>Wakeru for buildings · Create a resident QR code</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+.view{padding-bottom:60px}
+label{display:block;font-weight:500;margin:18px 0 8px}
+textarea{min-height:84px;resize:vertical}
+#qr{display:grid;place-items:center;background:#fff;border-radius:var(--r2);padding:18px;margin-top:16px}
+#qr svg{width:min(260px,70vw);height:auto}
+.print{margin-top:16px}
+@media print{.noprint{display:none!important}body{background:#fff}.view{max-width:none}#qr svg{width:9cm}}
+</style>
+</head>
+<body>
+<main class="view">
+  <div class="top noprint"><a class="brand" href="/" style="text-decoration:none;color:inherit"><span class="seal">分</span>Wakeru</a><span class="badge">For buildings</span></div>
+  <div class="noprint">
+    <h1>Give every resident your building's bin rules</h1>
+    <p class="muted" style="margin-top:8px">Fill this in once. Wakeru makes a QR code for your garbage area. Residents scan it and get your collection days, where to put bags and your notices — in English with Japanese — with no app download.</p>
+    <p class="small" style="margin-top:8px">Nothing you enter is sent to Wakeru's servers: it is stored inside the QR link itself. Anyone with the QR can read it, so don't include private details.</p>
+    <form id="f" autocomplete="off">
+      <label for="n">Building name</label><input id="n" required maxlength="80" placeholder="e.g. Sakura Share House Hongo">
+      <label for="m">City / ward</label><select id="m"></select>
+      <label for="a">Area or block <span class="small">(optional)</span></label><input id="a" maxlength="80" placeholder="e.g. Hongo 3-chome">
+      <label>Collection days</label><div id="sched" class="sched card"></div>
+      <label for="w">Where residents put garbage</label><textarea id="w" maxlength="240" placeholder="e.g. Garbage area by the bike parking. Use the green net for PET bottles."></textarea>
+      <label for="ne">Notice in English <span class="small">(optional)</span></label><textarea id="ne" maxlength="280" placeholder="e.g. Bags out by 8:00 on the day, not the night before — crows open them."></textarea>
+      <label for="nj">Notice in Japanese <span class="small">(optional)</span></label><textarea id="nj" lang="ja" maxlength="280" placeholder="例：前日の夜には出さないでください。"></textarea>
+      <label class="row" style="font-weight:400"><input type="checkbox" id="demo" style="width:auto;min-height:0"> This is demonstration data</label>
+      <button class="btn" style="margin-top:22px">Create QR code</button>
+      <button class="btn ghost" type="button" id="fillDemo" style="margin-top:10px">Fill with demo property</button>
+    </form>
+  </div>
+  <section id="out" hidden>
+    <h2 id="oTitle" style="margin-top:28px"></h2>
+    <p class="small">Scan to see this building's garbage rules · ごみ出しルールはこちら</p>
+    <div id="qr" aria-label="QR code"></div>
+    <div class="noprint">
+      <div class="row print"><button class="btn sm" id="copy">Copy link</button><button class="btn sm ghost" onclick="window.print()">Print</button><a class="btn sm ghost" id="open" target="_blank" rel="noopener">Open as a resident</a></div>
+      <p class="small" style="margin-top:10px;word-break:break-all" id="link"></p>
+    </div>
+  </section>
+  <p class="foot noprint">Wakeru 分ける · student prototype. Building insights and multi-property management are planned, not built.</p>
+</main>
+<script src="/vendor/qrcode.js"></script>
+<script src="/data/rules.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const K = window.WAKERU_RULES.SCHEDULE_KEYS;
+const WARDS = [["13105","Bunkyo · 文京区 (verified rules)"],["13101","Chiyoda · 千代田区"],["13102","Chuo · 中央区"],["13103","Minato · 港区"],["13104","Shinjuku · 新宿区"],["13106","Taito · 台東区"],["13107","Sumida · 墨田区"],["13108","Koto · 江東区"],["13109","Shinagawa · 品川区"],["13110","Meguro · 目黒区"],["13111","Ota · 大田区"],["13112","Setagaya · 世田谷区"],["13113","Shibuya · 渋谷区"],["13114","Nakano · 中野区"],["13115","Suginami · 杉並区"],["13116","Toshima · 豊島区"],["13117","Kita · 北区"],["13118","Arakawa · 荒川区"],["13119","Itabashi · 板橋区"],["13120","Nerima · 練馬区"],["13121","Adachi · 足立区"],["13122","Katsushika · 葛飾区"],["13123","Edogawa · 江戸川区"]];
+$("#m").innerHTML = WARDS.map(w => `<option value="${w[0]}">${w[1]}</option>`).join("");
+let sc = { burnable: [], nonburnable: [], nonburnable_weeks: "all", plastic: [], resource: [] };
+function drawSched() {
+  $("#sched").innerHTML = Object.entries(K).map(([k, m]) => `<div class="r"><b>${m.en} <span class="ja">${m.ja}</span></b><div class="wd">${WD.map((w, i) => `<button type="button" data-k="${k}" data-d="${i}" aria-pressed="${sc[k].includes(i)}">${w}</button>`).join("")}</div>${m.weeks ? `<select id="nw" style="margin-top:8px"><option value="all">Every week</option><option value="13">1st &amp; 3rd week</option><option value="24">2nd &amp; 4th week</option></select>` : ""}</div>`).join("");
+  $("#nw").value = sc.nonburnable_weeks;
+}
+drawSched();
+$("#sched").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k, d = +b.dataset.d; sc[k] = sc[k].includes(d) ? sc[k].filter(x => x !== d) : (sc[k].length >= K[k].max ? sc[k] : [...sc[k], d].sort()); drawSched(); };
+$("#sched").onchange = e => { if (e.target.id === "nw") sc.nonburnable_weeks = e.target.value; };
+$("#fillDemo").onclick = () => {
+  $("#n").value = "Demo Residence Hongo"; $("#m").value = "13105"; $("#a").value = "Hongo area (example)";
+  $("#w").value = "Garbage area to the left of the entrance. PET bottles in the green net, cans in the blue box, bottles in the yellow box.";
+  $("#ne").value = "Please put bags out by 8:00 on collection day, not the night before.";
+  $("#nj").value = "収集日の朝8時までに出してください。前日の夜には出さないでください。";
+  $("#demo").checked = true;
+  sc = { burnable: [2, 5], nonburnable: [1], nonburnable_weeks: "13", plastic: [3], resource: [4] }; drawSched();
+};
+const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+$("#f").onsubmit = e => {
+  e.preventDefault();
+  const cfg = { n: $("#n").value.trim(), m: $("#m").value, a: $("#a").value.trim(), w: $("#w").value.trim(), ne: $("#ne").value.trim(), nj: $("#nj").value.trim(), demo: $("#demo").checked, s: { b: sc.burnable, n: sc.nonburnable, nw: sc.nonburnable_weeks, p: sc.plastic, r: sc.resource } };
+  if (!cfg.n) return;
+  const url = `${location.origin}/#b=${b64url(JSON.stringify(cfg))}`;
+  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
+  $("#qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+  $("#oTitle").textContent = cfg.n; $("#link").textContent = url; $("#open").href = url; $("#out").hidden = false;
+  $("#copy").onclick = () => navigator.clipboard?.writeText(url).then(() => $("#copy").textContent = "Copied", () => {});
+  $("#out").scrollIntoView({ behavior: "smooth" });
+};
+}
+</script>
+</body>
+</html>

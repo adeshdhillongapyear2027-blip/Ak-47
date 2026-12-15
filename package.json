@@ -1,0 +1,6 @@
+{
+  "name": "wakeru",
+  "private": true,
+  "description": "Wakeru 分ける — AI waste-sorting companion for Japan (student prototype)",
+  "engines": { "node": ">=18" }
+}
