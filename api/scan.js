@@ -48,6 +48,7 @@ const CAL_SCHEMA = {
 const ITEM_PROMPT = `You identify household waste for a waste-sorting app used in Japan.
 Task: identify the item, then split it into the parts a resident must separate (e.g. PET bottle -> bottle, cap, label).
 For each part choose: material (enum), condition (enum), size_over_30cm (any side about 30 cm or more), and generic_category = your best guess under typical Tokyo 23-ward rules (shown to users only as UNVERIFIED guidance).
+Materials: glass_bottle_drink = any glass bottle or jar that held food or drink (jam jars included); glass_other = drinking glasses, window glass, cosmetic or medicine bottles. Condition: assume clean and empty unless the description or photo shows dirt, contents or damage.
 Do NOT state disposal days, places, phone numbers, URLs, prices or legal rules. The app adds verified rules itself.
 reuse: up to 3 genuinely practical options (reuse, repair, donate, give_away, resell, take_back) for someone living in Japan. If none make sense (food waste, broken glass, used tissue), return an empty list. Never give prices.
 If the input is unclear, not a disposable item, or shows a person, set recognized=false, components=[], and ask one short clarification_question.
@@ -62,7 +63,8 @@ Only report what is printed. If unreadable or not a calendar, set readable=false
 note: one short English sentence on anything unclear.`;
 
 // Free-tier keys (Dec 2026): flash-latest has no free quota, 2.5-flash is retired; lite works.
-const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-2.5-flash-lite"].filter(Boolean);
+// Only model with free-tier quota on our key (checked 16 Dec 2026); set GEMINI_MODEL to override.
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest"].filter(Boolean);
 const BACKOFF = [500, 1200, 2000]; // Google returns 503 when the free model is briefly overloaded
 
 async function callGemini(prompt, schema, text, image) {
@@ -85,8 +87,8 @@ async function callGemini(prompt, schema, text, image) {
       try {
         r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body
-        }, Math.min(12000, left));
-      } catch (e) { lastErr = "timeout"; trace.push({ model, s: "timeout", ms: Date.now() - (deadline - left) }); break; }
+        }, Math.min(9000, left));
+      } catch (e) { lastErr = "timeout"; trace.push({ model, s: "timeout", ms: Date.now() - (deadline - left) }); continue; }
       trace.push({ model, s: r.status, ms: Date.now() - (deadline - left) });
       if (!r.ok) trace[trace.length - 1].e = (await r.clone().text()).replace(/\s+/g, " ").slice(0, 160);
       if (r.status === 404 || r.status === 400 && attempt === 0 && /not found|not supported/i.test(await r.clone().text())) { lastErr = "model_unavailable:" + model; break; }
