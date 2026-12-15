@@ -164,7 +164,7 @@ function locError(e) {
   if (e?.code === 2) return { t: "Your device couldn't find its position", d: "Check that Location Services are on for your device, or search below." };
   return { t: "Couldn't look up your area", d: "Check your connection and try again, or search below." };
 }
-async function searchPlaces(q) { return (await getJSON(`/api/geocode?q=${encodeURIComponent(q)}`, {}, 15000)).results || []; }
+async function searchPlaces(q) { const b = mapState.me || (activeLoc()?.lat ? [activeLoc().lat, activeLoc().lon] : null); return (await getJSON(`/api/geocode?q=${encodeURIComponent(q)}${b ? `&near=${b[0].toFixed(3)},${b[1].toFixed(3)}` : ""}`, {}, 15000)).results || []; }
 
 /* place search UI used in onboarding, location sheet and profile */
 function placeSearch(id, onPick) {
@@ -477,6 +477,24 @@ async function nearby(lat, lon) {
   const r = { at: [lat, lon], fetched_at: j.fetched_at, cache: j.cache, points: (j.points || []).map(p => Object.assign(p, { kind: kindOf(p.tags) })) };
   placeCache.set(k, r); return r;
 }
+/* Fallback when the Overpass data service is down: read bins & recycling points from the OpenStreetMap
+   vector tiles already on screen (OpenFreeMap / OpenMapTiles "poi" layer). No accepted-items detail there. */
+function tilePoints(map) {
+  if (!map || map.getZoom() < 13.5) return [];
+  let fs = [];
+  try { fs = map.querySourceFeatures("openmaptiles", { sourceLayer: "poi", filter: ["in", ["get", "class"], ["literal", ["recycling", "waste_basket"]]] }); } catch { return []; }
+  const seen = new Set(), out = [];
+  for (const f of fs) {
+    const [lon, lat] = f.geometry.coordinates || []; if (lat == null) continue;
+    const k = lat.toFixed(6) + "," + lon.toFixed(6); if (seen.has(k)) continue; seen.add(k);
+    const tags = { amenity: f.properties.class === "recycling" ? "recycling" : "waste_basket" };
+    if (f.properties["name:en"] || f.properties.name_en) tags["name:en"] = f.properties["name:en"] || f.properties.name_en;
+    if (f.properties.name) tags.name = f.properties.name;
+    out.push({ id: "t" + k, lat, lon, tags, kind: kindOf(tags), tile: true });
+  }
+  return out;
+}
+const idle = map => new Promise(r => { if (map.loaded() && !map.isMoving()) return setTimeout(r, 50); let d = false; const f = () => { if (!d) { d = true; r(); } }; map.once("idle", f); setTimeout(f, 6000); });
 function refPoint() {
   const l = activeLoc();
   if (mapState.me) return { c: mapState.me, why: "you" };
@@ -522,7 +540,7 @@ async function initPreview() {
     prevMap.on("error", () => {});
     await new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; prevMap.once("load", f); setTimeout(f, 4000); }); if (!$("#mp")) return; prevMap.resize();
     if (ref.why === "you") new ml.Marker({ element: meEl() }).setLngLat([ref.c[1], ref.c[0]]).addTo(prevMap);
-    const data = await nearby(ref.c[0], ref.c[1]); if (!$("#mp")) return;
+    let data; try { data = await nearby(ref.c[0], ref.c[1]); } catch { await idle(prevMap); data = { points: tilePoints(prevMap), tiles: true }; } if (!$("#mp")) return;
     const pts = data.points.map(p => Object.assign({}, p, { dist: distM(ref.c, [p.lat, p.lon]) })).sort((a, b) => a.dist - b.dist);
     const want = S.mapFilter && S.mapFilter !== "all" ? FILTERS.find(f => f[0] === S.mapFilter)?.[2] : null;
     const shown = (want ? pts.filter(want) : pts).slice(0, 12);
@@ -532,7 +550,7 @@ async function initPreview() {
     $("#mpCap").innerHTML = near ? `<span class="ico" style="background:${KINDS[near.kind].tint};color:${KINDS[near.kind].color};width:34px;height:34px">${ic(KINDS[near.kind].icon)}</span><span class="tx"><b>${esc(titleOf(near))}</b>${fmtDist(near.dist)} · ${walk(near.dist)} · ${pts.filter(p => p.dist < 1000).length} within 1 km</span><span class="go">Map ${ic("chev")}</span>`
       : `<span class="tx"><b>No mapped bins nearby</b>Public bins are rare in Japan. Open the map to search elsewhere.</span><span class="go">Map ${ic("chev")}</span>`;
   } catch (e) {
-    const cap = $("#mpCap"); if (cap) cap.innerHTML = `<span class="tx"><b>Map data is unavailable right now</b>Open the map to try again.</span><span class="go">Map ${ic("chev")}</span>`;
+    const cap = $("#mpCap"); if (cap) cap.innerHTML = `<span class="tx"><b>The map couldn't load</b>Check your connection, or open the map to try again.</span><span class="go">Map ${ic("chev")}</span>`;
   }
 }
 
@@ -561,7 +579,9 @@ async function renderMap(opts) {
   fullMap = new ml.Map({ container: "fullMap", style: STYLE, center: start ? [start[1], start[0]] : [138.5, 36.2], zoom: start ? 15.5 : 4.3, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false });
   fullMap.touchZoomRotate.disableRotation();
   fullMap.on("error", ev => { if (/style|tiles\.openfreemap/.test(String(ev?.error?.message || ""))) $("#mBody").insertAdjacentHTML("afterbegin", `<div class="warnBox">The base map is slow to load. Places below are still accurate.</div>`); });
-  fullMap.on("moveend", () => { mapState.center = [fullMap.getCenter().lat, fullMap.getCenter().lng]; if (lastFetch && distM(lastFetch, mapState.center) > 700 && fullMap.getZoom() > 12) $("#mArea").hidden = false; });
+  fullMap.on("moveend", () => { mapState.center = [fullMap.getCenter().lat, fullMap.getCenter().lng];
+    if (mapState.data?.tiles && !mapState.sel) { idle(fullMap).then(() => { if (!mapState.data?.tiles) return; lastFetch = mapState.center; mapState.data = { points: tilePoints(fullMap), tiles: true }; paintFilters(); paintPoints(); paintList(); }); return; }
+    if (lastFetch && distM(lastFetch, mapState.center) > 700 && fullMap.getZoom() > 12) $("#mArea").hidden = false; });
   fullMap.on("load", () => {
     fullMap.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 15 });
     fullMap.addLayer({ id: "cl", type: "circle", source: "pts", filter: ["has", "point_count"], paint: { "circle-color": "#1e2f57", "circle-opacity": .92, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 30, 25], "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
@@ -595,6 +615,7 @@ async function loadArea(c) {
   try {
     mapState.data = await nearby(c[0], c[1]); paintFilters(); paintPoints(); paintList();
   } catch (e) {
+    if (fullMap) { await idle(fullMap); const pts = tilePoints(fullMap); if (pts.length || fullMap.getZoom() >= 13.5) { mapState.data = { points: pts, tiles: true }; paintFilters(); paintPoints(); paintList(); return; } }
     $("#mHead").innerHTML = `<b>Map data unavailable</b>`;
     $("#mBody").innerHTML = `<div class="empty"><span class="ico">${ic("info")}</span><b>Couldn't load bin locations</b><p class="small" style="margin-top:6px">The OpenStreetMap data service is busy. Wakeru never guesses bin locations, so nothing is shown. Try again in a minute.</p><button class="btn sm" id="mRetry" style="margin-top:12px">${ic("refresh")} Try again</button></div>`;
     $("#mRetry").onclick = () => loadArea(c);
@@ -604,7 +625,7 @@ function paintList() {
   if (mapState.sel) return;
   const pts = filtered(), within = pts.filter(p => p.dist <= 1000), ref = mapState.me ? "you" : "this area";
   const fName = FILTERS.find(f => f[0] === S.mapFilter)[1];
-  $("#mHead").innerHTML = `<div><b>${within.length ? `${within.length} ${S.mapFilter === "all" ? "places" : fName.toLowerCase()} within 1 km` : "Nothing mapped within 1 km"}</b><div class="small">Near ${ref}${mapState.data?.fetched_at ? ` · data from ${new Date(mapState.data.fetched_at).toLocaleDateString("en", { day: "numeric", month: "short" })}` : ""}</div></div>`;
+  $("#mHead").innerHTML = `<div><b>${within.length ? `${within.length} ${S.mapFilter === "all" ? "places" : fName.toLowerCase()} within 1 km` : "Nothing mapped within 1 km"}</b><div class="small">Near ${ref}${mapState.data?.tiles ? " · from map tiles (accepted items not listed)" : mapState.data?.fetched_at ? ` · data from ${new Date(mapState.data.fetched_at).toLocaleDateString("en", { day: "numeric", month: "short" })}` : ""}</div></div>`;
   $("#mBody").innerHTML = (pts.length ? pts.slice(0, 40).map(p => `<button class="prow" data-p="${esc(p.id)}"><span class="mk" style="background:${KINDS[p.kind].color}">${ic(KINDS[p.kind].icon)}</span><span class="tx"><b>${esc(titleOf(p))}</b><span>${esc(p.kind === "bin" ? "General litter" : KINDS[p.kind].label)}${accepts(p.tags).length && p.kind !== "bin" ? " · " + esc(accepts(p.tags).slice(0, 3).join(", ")) : ""}${restricted(p) ? " · customers only" : ""}</span></span><span class="dist">${fmtDist(p.dist)}</span></button>`).join("")
     : `<div class="empty"><span class="ico">${ic("bin")}</span><b>No ${S.mapFilter === "all" ? "mapped bins or recycling points" : fName.toLowerCase()} here</b><p class="small" style="margin-top:6px">Public bins are rare in Japan — most people carry rubbish home. Stations and convenience stores sometimes have bins for their own customers.</p></div>`)
     + `<p class="foot">Community data © OpenStreetMap contributors (ODbL). Not verified by Wakeru — check the sign on the bin. Boxes next to vending machines are meant for drinks from that machine.</p>`;
@@ -620,7 +641,7 @@ function selectPoint(p, fly) {
     <dl class="kv">${acc.length ? `<dt>Accepts</dt><dd>${esc(acc.join(", "))}</dd>` : `<dt>Accepts</dt><dd>Not recorded</dd>`}
       <dt>Access</dt><dd>${restricted(p) ? "Customers only" : p.tags.access === "yes" ? "Public" : "Not recorded — likely public"}</dd>
       ${p.tags.operator ? `<dt>Run by</dt><dd>${esc(p.tags.operator)}</dd>` : ""}${p.tags.opening_hours ? `<dt>Hours</dt><dd>${esc(p.tags.opening_hours)}</dd>` : ""}
-      <dt>Source</dt><dd>OpenStreetMap community · <a href="https://www.openstreetmap.org/${p.id[0] === "w" ? "way" : "node"}/${p.id.slice(1)}" target="_blank" rel="noopener">view record</a></dd></dl>
+      <dt>Source</dt><dd>OpenStreetMap community · <a href="${p.tile ? `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=19/${p.lat}/${p.lon}` : `https://www.openstreetmap.org/${p.id[0] === "w" ? "way" : "node"}/${p.id.slice(1)}`}" target="_blank" rel="noopener">view on OSM</a></dd></dl>
     <div class="acts"><a class="btn" href="${dirUrl(p)}" target="_blank" rel="noopener">${ic("nav")} Directions</a><button class="btn sec2" id="mSave">${ic(saved ? "check" : "saved")} ${saved ? "Saved" : "Save"}</button></div>
     <p class="small" style="margin-top:10px">Community-mapped, not verified by Wakeru. If it's gone, you can update it on OpenStreetMap.</p></div>`;
   openSheetPanel(true);
