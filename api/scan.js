@@ -72,7 +72,7 @@ async function callGemini(prompt, schema, text, image) {
     contents: [{ role: "user", parts }],
     generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 1500 }
   });
-  let lastErr = "unknown";
+  let lastErr = "unknown"; const trace = []; let saw429 = false;
   // Total time budget: Netlify functions stop at ~10 s, Vercel at 30 s.
   const deadline = Date.now() + (Number(process.env.SCAN_BUDGET_MS) || (process.env.NETLIFY ? 9300 : 25000));
   for (const model of MODELS) {
@@ -84,17 +84,19 @@ async function callGemini(prompt, schema, text, image) {
         r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body
         }, Math.min(20000, left));
-      } catch (e) { lastErr = "timeout"; break; }
+      } catch (e) { lastErr = "timeout"; trace.push({ model, s: "timeout", ms: Date.now() - (deadline - left) }); break; }
+      trace.push({ model, s: r.status, ms: Date.now() - (deadline - left) });
+      if (!r.ok) trace[trace.length - 1].e = (await r.clone().text()).replace(/\s+/g, " ").slice(0, 160);
       if (r.status === 404 || r.status === 400 && attempt === 0 && /not found|not supported/i.test(await r.clone().text())) { lastErr = "model_unavailable:" + model; break; }
-      if (r.status === 429) return { error: "busy", status: 429 };
+      if (r.status === 429) { saw429 = true; lastErr = "busy"; break; } // try the next model: quotas are per model
       if (r.status >= 500) { lastErr = "upstream_" + r.status; await new Promise(s => setTimeout(s, 800)); continue; }
       if (!r.ok) { lastErr = "upstream_" + r.status; break; }
       const j = await r.json();
       const out = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
-      try { return { data: JSON.parse(out), model }; } catch { lastErr = "bad_json"; break; }
+      try { return { data: JSON.parse(out), model, trace }; } catch { lastErr = "bad_json"; break; }
     }
   }
-  return { error: lastErr, status: 502 };
+  return { error: lastErr, status: saw429 && lastErr === "busy" ? 429 : 502, trace };
 }
 
 function cleanItem(d) {
@@ -155,7 +157,8 @@ module.exports = async (req, res) => {
   const r = mode === "calendar"
     ? await callGemini(CAL_PROMPT, CAL_SCHEMA, text, image)
     : await callGemini(ITEM_PROMPT, ITEM_SCHEMA, text, image);
-  if (r.error) return send(res, r.status || 502, { error: r.error });
+  const dbg = req.query?.debug === "1" ? { trace: r.trace } : {};
+  if (r.error) return send(res, r.status || 502, { error: r.error, ...dbg });
   const data = mode === "calendar" ? cleanCal(r.data) : cleanItem(r.data);
-  return send(res, 200, { mode, data, model: r.model, ms: Date.now() - t0 });
+  return send(res, 200, { mode, data, model: r.model, ms: Date.now() - t0, ...dbg });
 };
