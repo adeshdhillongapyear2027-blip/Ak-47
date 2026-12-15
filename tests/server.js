@@ -23,6 +23,13 @@ global.fetch = async (u, opts) => {
   }
   if (u.includes("mreversegeocoder.gsi.go.jp")) return new Response(JSON.stringify({ results: { muniCd: u.includes("lat=35.70") ? "13105" : "13113", lv01Nm: u.includes("lat=35.70") ? "本郷三丁目" : "道玄坂一丁目" } }));
   if (u.includes("maps.gsi.go.jp/js/muni.js")) return new Response(`GSI.MUNI_ARRAY["13105"] = '13,東京都,13105,文京区';\nGSI.MUNI_ARRAY["13113"] = '13,東京都,13113,渋谷区';`);
+  if (u.includes("/api/interpreter")) {
+    // Map data: only the test cell 35.001,135.001 has fixture points; everything else behaves like an overloaded mirror.
+    if (String(opts?.body || "").includes("35.001")) return new Response(JSON.stringify({ elements: [
+      { type: "node", id: 1, lat: 35.0012, lon: 135.0011, tags: { amenity: "recycling", "recycling:cans": "yes", "recycling:batteries": "yes", secret_tag: "drop me" } },
+      { type: "node", id: 2, lat: 35.0009, lon: 135.0013, tags: { amenity: "waste_basket" } }] }));
+    return new Response("<html>504</html>", { status: 504 });
+  }
   return realFetch(u, opts);
 };
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };

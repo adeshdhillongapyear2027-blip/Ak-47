@@ -443,6 +443,15 @@ async function fetchPoints(c) {
   mapState.center = c;
   $("#plist").innerHTML = `<div class="status"><span class="spin"></span>Looking for mapped bins within 800 m…</div>`;
   const q = `[out:json][timeout:20];(node["amenity"="waste_basket"](around:800,${c[0]},${c[1]});node["amenity"="recycling"](around:800,${c[0]},${c[1]});way["amenity"="recycling"](around:800,${c[0]},${c[1]}););out center 150;`;
+  const toPoints = els => els.map(e => ({ id: e.id, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, tags: e.tags || {} })).filter(p => p.lat).map(p => Object.assign(p, { kind: kindOf(p.tags), dist: distM(c, [p.lat, p.lon]) })).sort((a, b) => a.dist - b.dist);
+  // 1) Our server: retries several Overpass mirrors and caches each ~100 m area for a day.
+  try {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 28000);
+    const r = await fetch(`/api/places?lat=${c[0].toFixed(3)}&lon=${c[1].toFixed(3)}`, { signal: ac.signal });
+    clearTimeout(t);
+    if (r.ok) { const j = await r.json(); mapState.points = toPoints(j.points || []); drawPoints(); return; }
+  } catch {}
+  // 2) Fallback: ask Overpass directly from the phone.
   const hosts = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
   for (const h of hosts) {
     try {
@@ -451,7 +460,7 @@ async function fetchPoints(c) {
       clearTimeout(t);
       if (!r.ok) continue;
       const j = await r.json();
-      mapState.points = j.elements.map(e => ({ id: e.id, lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, tags: e.tags || {} })).filter(p => p.lat).map(p => Object.assign(p, { kind: kindOf(p.tags), dist: distM(c, [p.lat, p.lon]) })).sort((a, b) => a.dist - b.dist);
+      mapState.points = toPoints(j.elements);
       drawPoints(); return;
     } catch {}
   }
