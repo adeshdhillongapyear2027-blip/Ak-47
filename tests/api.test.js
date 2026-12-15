@@ -15,7 +15,7 @@ const eq = (a, b, m) => { if (a !== b) throw new Error(`${m}: expected ${b}, got
   await t("calendar mode returns cleaned days", async () => { const j = await (await fetch(B + "/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: "calendar", image: "data:image/jpeg;base64,AAAA" }) })).json(); eq(j.data.nonburnable_weeks, "13", "weeks"); eq(j.data.burnable.join(), "2,5", "days"); });
   await t("locate Bunkyo", async () => { const j = await (await fetch(B + "/api/locate?lat=35.7081&lon=139.7522")).json(); eq(j.muniCd, "13105", "cd"); eq(j.municipality, "文京区", "name"); });
   await t("locate outside Japan rejected", async () => { const r = await fetch(B + "/api/locate?lat=51.5&lon=-0.1"); eq(r.status, 400, "status"); });
-  await t("rate limit kicks in after 20 scans", async () => { let last; for (let i = 0; i < 25; i++) last = await fetch(B + "/api/scan?q=umbrella"); eq(last.status, 429, "status"); });
+  await t("rate limit kicks in after 20 scans", async () => { let last; for (let i = 0; i < 25; i++) last = await fetch(B + "/api/scan?q=umbrella", { headers: { "x-forwarded-for": "10.9.9.9" } }); eq(last.status, 429, "status"); });
   // rules engine (deterministic)
   const R = require("../data/rules.js");
   await t("rules: PET bottle -> resource_pbc (verified)", async () => { const r = R.classify({ material: "pet_bottle", condition: "clean" }, {}, "13105"); eq(r.cat, "resource_pbc", "cat"); eq(r.status, "verified_rule", "status"); });

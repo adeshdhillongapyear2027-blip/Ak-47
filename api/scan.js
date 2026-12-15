@@ -131,7 +131,7 @@ function cleanCal(d) {
 
 module.exports = async (req, res) => {
   if (!process.env.GEMINI_API_KEY) return send(res, 503, { error: "ai_not_configured" });
-  if (!rateLimit(req, "scan", 20, 10 * 60 * 1000)) return send(res, 429, { error: "rate_limited" });
+  if (!rateLimit(req, "scan", Number(process.env.SCAN_RATE_LIMIT) || 20, 10 * 60 * 1000)) return send(res, 429, { error: "rate_limited" });
 
   let mode = "item", text = "", image = null;
   if (req.method === "GET") {
