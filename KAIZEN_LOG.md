@@ -12,4 +12,12 @@ Each entry is one change, made because of something actually observed. Team feed
 | v11 | 15 Dec | Audit: Bunkyo collects dry batteries at drop-off boxes, not as "hazardous" | Rules rebuilt from official item list (B3/B4) | SOURCES.md |
 | v11 | 15 Dec | Design review: "Fix" box competed with the result | Collapsed to "Wrong item? Fix it" link | tests/output/05 |
 
-**User-test entries (T01–T05) will be added after real tests. None so far.**
+| v2.0 | 16 Dec | **Founder acceptance test** (Adesh, live site): location not requested properly / didn't work | Diagnosis: no permission explainer, low-accuracy single attempt, map silently fell back to a Tokyo default. Now: explicit permission step, high-accuracy then fallback, accuracy shown, confirm-or-correct, browser-specific help when denied, address/station search (GSI + OSM Nominatim). Map never substitutes a default place. | tests/output/03–04, 14 |
+| v2.0 | 16 Dec | Founder: collection days must be on the home screen | Collection card is the first block: today/next, category pills, 7-day strip, full 2-month calendar, source line. Bunkyo days now filled **from the official area calendar** (32 areas, 15 calendars, cross-checked). New-Year no-collection days excluded. | 06, 07 |
+| v2.0 | 16 Dec | Founder: map visually unacceptable and unreliable | Leaflet raster → MapLibre GL vector map (OpenFreeMap, bilingual labels), clustering, filters that only show categories present in the data, bottom sheet list, place detail with source/access/directions, save place. Data cached per tile in Netlify Blobs so Overpass outages serve the last good copy. | 08, 09 |
+| v2.0 | 16 Dec | Founder: home needs a map preview | Live mini-map with nearest real point, distance, walk time; tap opens full map. Asks for location instead of guessing. | 06 |
+| v2.0 | 16 Dec | Founder: points have no purpose | **Removed** points, levels, achievements, check-ins, "+10/+15/+20". Rewards tab → **Saved**: scan history (reopen without AI; repeat typed scans reuse the saved answer), saved places, reuse notes (labelled self-reported). | 11 |
+| v2.0 | 16 Dec | Founder: features exist to look comprehensive (Hikizan) | Removed: points, rewards tab, check-in buttons, "I sorted it correctly", dark theme, separate mode toggle (now in the location chip). | — |
+| v2.0 | 16 Dec | Founder: monetisation not compelling | Wakeru for Properties: business page with sourced problem evidence, ROI calculator, plans marked as hypotheses; property profiles stored server-side with random id + secret edit key, so the printed QR never changes; printable bilingual A4 sign. | 15–18 |
+
+**External user tests (T01–T05): not done yet. The founder test above is internal and is not counted as user testing.**

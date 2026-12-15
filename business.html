@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Wakeru for Properties · Garbage rules your residents actually follow</title>
+<meta name="description" content="One QR code gives every resident your building's collection days, garbage area and notices in English and Japanese — plus an AI scanner for anything they're unsure about.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{background:var(--bg)}
+.wrap{max-width:980px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 20px 60px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nav a{text-decoration:none;color:inherit}
+.nav a.btn{color:#fff;white-space:nowrap;flex:none}
+@media(max-width:420px){.nav .brand .ja{display:none}}
+.hero{display:grid;gap:28px;align-items:center;margin-top:34px}
+@media(min-width:820px){.hero{grid-template-columns:1.1fr .9fr}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.08}
+.hero p.lead{font-size:17px;color:var(--ink2);margin-top:14px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ctas .btn{width:auto}
+.phone{background:var(--indigo) var(--wave);border-radius:32px;padding:22px;color:#fff;box-shadow:var(--sh2)}
+.phone .card{color:var(--ink)}
+section{margin-top:56px}
+section>h2{font-size:24px}
+section>p.sub{color:var(--ink2);margin-top:6px;max-width:680px}
+.grid3{display:grid;gap:12px;margin-top:18px}
+@media(min-width:760px){.grid3{grid-template-columns:repeat(3,1fr)}}
+.stat b{display:block;font-size:30px;color:var(--indigo);line-height:1.1}
+.stat p{font-size:14px;color:var(--ink2);margin-top:6px}
+.stat .src{font-size:12px;color:var(--soft);margin-top:8px}
+.steps4{display:grid;gap:12px;margin-top:18px;counter-reset:s}
+@media(min-width:760px){.steps4{grid-template-columns:repeat(4,1fr)}}
+.steps4 .card::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--shu);color:#fff;font-weight:700;margin-bottom:10px}
+.plans{display:grid;gap:12px;margin-top:18px}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
+.plan .price{font-size:28px;font-weight:700;margin-top:6px}
+.plan .price small{font-size:14px;font-weight:500;color:var(--soft)}
+.plan ul{padding-left:18px;margin:12px 0 0;font-size:14px;color:var(--ink2)}
+.plan li{margin:5px 0}
+.plan.hl{border:2px solid var(--indigo)}
+.roi{display:grid;gap:16px;margin-top:18px}
+@media(min-width:760px){.roi{grid-template-columns:1fr 1fr}}
+.roi label{font-size:14px;font-weight:700;display:block;margin:10px 0 6px}
+.out b{font-size:26px;color:var(--moss)}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:14px 16px;margin-top:8px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{margin-top:8px;color:var(--ink2);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav"><a class="brand" href="/"><span class="seal">分</span>Wakeru <span class="ja" style="font-weight:400">for Properties</span></a><a class="btn sm" href="/manager.html">Set up a building</a></div>
+
+  <div class="hero">
+    <div>
+      <span class="badge ai">For apartment managers, share houses and dorms</span>
+      <h1 style="margin-top:12px">Garbage rules your residents actually follow.</h1>
+      <p class="lead">One QR code at the garbage area gives every resident your building's collection days, where to put each bag and your notices — in English and Japanese. Anything they're unsure about, they scan.</p>
+      <div class="ctas"><a class="btn" href="/manager.html">Create your building's QR — free during the pilot</a><a class="btn sec2" href="#demo">Talk to us</a></div>
+      <p class="small" style="margin-top:10px">No app download for residents. Update the rules any time — the printed QR keeps working.</p>
+    </div>
+    <div class="phone"><p style="font-size:13px;color:#c3cde4">What a resident sees after scanning</p>
+      <div class="card" style="margin-top:10px"><b>Demo Residence Hongo</b><p class="small">Garbage area: bike parking, left of the entrance</p>
+        <div class="schedSum" style="margin-top:10px"><div><span class="dot" style="background:var(--burnable)"></span>Burnable<b>Tue &amp; Fri</b></div><div><span class="dot" style="background:var(--nonburnable)"></span>Non-burnable<b>Thu · 2nd &amp; 4th</b></div><div><span class="dot" style="background:var(--plastic)"></span>Plastic<b>Sat</b></div><div><span class="dot" style="background:var(--resource)"></span>Resources<b>Wed</b></div></div>
+        <p class="small" style="margin-top:10px">ごみは収集日の朝8時までに出してください。</p></div>
+      <a class="btn" href="/manager.html" style="margin-top:12px;background:#fff;color:var(--indigo)">Try it with a demo building</a></div>
+  </div>
+
+  <section><h2>The problem lands on the building</h2><p class="sub">Japan collects household garbage from shared collection points. When bags are sorted wrongly they can be left behind with a sticker — and someone at the building has to deal with it.</p>
+    <div class="grid3">
+      <div class="card stat"><b>72.5%</b><p>of the collection points where 5 or more rule-breaking bags were left behind served only apartment buildings (Ichikawa City survey).</p><p class="src">Source: Ichikawa City, 不適正排出状況調査 FY2015</p></div>
+      <div class="card stat"><b>41%</b><p>of foreign residents surveyed named garbage disposal as a Japanese rule they didn't know and had trouble with — the top answer.</p><p class="src">Source: YOLO JAPAN survey, via at home (athome.co.jp)</p></div>
+      <div class="card stat"><b>4.28M</b><p>foreign residents in Japan (June 2026, a record) — many in rented apartments, share houses and dorms.</p><p class="src">Source: Immigration Services Agency of Japan</p></div>
+    </div>
+    <p class="small" style="margin-top:10px">Kyoto City goes further: its ordinance requires owners or managers of every apartment building to tell residents the sorting rules. Elsewhere it's simply part of good management.</p></section>
+
+  <section><h2>How it works</h2>
+    <div class="steps4">
+      <div class="card"><b>Register your building</b><p class="small" style="margin-top:4px">Name, ward and area. In Bunkyo the official collection days fill in automatically.</p></div>
+      <div class="card"><b>Add your house rules</b><p class="small" style="margin-top:4px">Where the garbage area is, and notices in English and Japanese.</p></div>
+      <div class="card"><b>Print the bilingual sign</b><p class="small" style="margin-top:4px">A4 sign with days and a QR code — for the entrance, garbage area or welcome pack.</p></div>
+      <div class="card"><b>Residents scan, you update</b><p class="small" style="margin-top:4px">Change days or notices once; every resident sees it next time they open Wakeru.</p></div>
+    </div></section>
+
+  <section><h2>Plans</h2><p class="sub">Free for residents, always. Buildings pay for the management tools. <b>These prices are hypotheses we are testing in pilots — not live offers.</b></p>
+    <div class="plans">
+      <div class="card plan"><b>Pilot</b><div class="price">¥0 <small>for 3 months</small></div><ul><li>1 building, unlimited residents</li><li>QR code + printable bilingual sign</li><li>Official days (Bunkyo) or your own</li><li>Edit notices any time</li></ul></div>
+      <div class="card plan hl"><span class="badge ai">Proposed</span><b style="display:block;margin-top:6px">Building</b><div class="price">¥1,980 <small>/ building / month</small></div><ul><li>Everything in Pilot</li><li>Guest / move-in instructions</li><li>Multiple languages for notices</li><li>Anonymous counts: scans and most-asked items</li></ul></div>
+      <div class="card plan"><b>Portfolio</b><div class="price">Custom <small>from 10 buildings</small></div><ul><li>Manage many buildings in one place</li><li>Your branding on the resident page</li><li>Bulk sign printing</li><li>Priority support</li></ul></div>
+    </div></section>
+
+  <section><h2>Does it pay for itself?</h2><p class="sub">Change the numbers to match your building. Everything is an estimate from your own inputs.</p>
+    <div class="roi"><div class="card">
+      <label for="rMin">Staff minutes per month spent on garbage problems (explaining rules, moving left-behind bags, complaints)</label><input id="rMin" type="number" min="0" value="90">
+      <label for="rWage">Cost of one staff hour (¥)</label><input id="rWage" type="number" min="0" value="2000">
+      <label for="rCut">Share of that time Wakeru could save</label><select id="rCut"><option value="0.25">25% (cautious)</option><option value="0.5" selected>50%</option><option value="0.75">75%</option></select></div>
+      <div class="card out"><p class="small">Estimated staff time saved per month</p><b id="rSave">¥1,500</b><p class="small" style="margin-top:12px">Proposed plan</p><b style="color:var(--ink)">¥1,980</b><p id="rVerdict" style="margin-top:12px;font-size:14px"></p><p class="small" style="margin-top:10px">Break-even: about <b id="rBe">60</b> minutes of staff time saved per month at your hourly cost. Not included: avoided special-collection fees and fewer neighbour complaints.</p></div></div></section>
+
+  <section class="faq"><h2>Honest answers</h2>
+    <details><summary>Will this stop us being fined?</summary><p>We don't promise that. Wrongly sorted household garbage is usually left behind with a sticker and the ward may give guidance; fines are for illegal dumping. What Wakeru reduces is the work and friction: left-behind bags, repeated explanations and complaints.</p></details>
+    <details><summary>Can Airbnb or hotel guests use it?</summary><p>Yes, but differently. Waste from minpaku and hotels is business waste collected by the operator's own contractor, so household rules don't apply. Wakeru shows guests your own instructions (where to leave bags, how to separate) rather than ward collection days.</p></details>
+    <details><summary>Which areas have official collection days?</summary><p>Bunkyo City today: all areas, from the ward's FY2026 calendars. Elsewhere you enter your building's days once, and residents get the same features.</p></details>
+    <details><summary>What do you collect about residents?</summary><p>Nothing personal. Residents use Wakeru as guests; their data stays on their phone. Planned building insights will be anonymous counts only.</p></details>
+    <details><summary>Is the AI reliable?</summary><p>The AI only identifies the item. The rule it shows comes from the ward's official item list, with a link to the source. In areas we haven't verified, answers are clearly labelled “AI guidance”.</p></details></section>
+
+  <section id="demo"><h2>Talk to us about a pilot</h2><p class="sub">We're looking for a few buildings in Tokyo to pilot with in January 2027.</p>
+    <form class="card" name="demo" method="POST" action="/business.html?sent=1#demo" data-netlify="true" netlify-honeypot="bot-field" style="max-width:560px;margin-top:14px">
+      <input type="hidden" name="form-name" value="demo"><p hidden><label>Leave empty <input name="bot-field"></label></p>
+      <p id="sent" class="badge ok" hidden>Thank you — we'll be in touch.</p>
+      <label class="f" style="display:block;font-weight:700;font-size:14px;margin:6px 0">Your name</label><input name="name" required maxlength="80">
+      <label style="display:block;font-weight:700;font-size:14px;margin:12px 0 6px">Email</label><input name="email" type="email" required maxlength="120">
+      <label style="display:block;font-weight:700;font-size:14px;margin:12px 0 6px">Company / building</label><input name="company" maxlength="120">
+      <label style="display:block;font-weight:700;font-size:14px;margin:12px 0 6px">Number of buildings or units</label><input name="size" maxlength="60">
+      <button class="btn" style="margin-top:16px">Request a pilot</button></form></section>
+
+  <p class="foot">Wakeru 分ける · student venture prototype (TETR × SEKAIA, Tokyo, Dec 2026). Prices are proposals under test. Survey figures are from the sources named above.</p>
+</div>
+<script>
+(() => {
+  const $ = s => document.querySelector(s), yen = n => "¥" + Math.round(n).toLocaleString("en");
+  function calc() { const min = +$("#rMin").value || 0, wage = +$("#rWage").value || 0, cut = +$("#rCut").value; const save = min / 60 * wage * cut;
+    $("#rSave").textContent = yen(save); $("#rBe").textContent = wage && cut ? Math.ceil(1980 / wage * 60) : "—";
+    $("#rVerdict").textContent = save >= 1980 ? "On these numbers the plan costs less than the staff time it saves." : "On these numbers the plan costs more than the staff time it saves — the free pilot is the right start."; }
+  ["rMin", "rWage", "rCut"].forEach(id => $("#" + id).oninput = calc); calc();
+  if (/sent=1/.test(location.search)) $("#sent").hidden = false;
+})();
+</script>
+</body>
+</html>

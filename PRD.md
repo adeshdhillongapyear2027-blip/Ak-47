@@ -23,3 +23,8 @@
 
 **Musts:** scan → verified rules; location; collection calendar; building QR; map.
 **Later:** accounts, more cities, LINE reminders, partner rewards, operator analytics.
+
+## v2 changes (16 Dec, founder acceptance test)
+- Must: location permission flow with confirm/correct and manual search; official collection days from address (Bunkyo); collection days first on Home; live map preview; MapLibre full map with filters, list, detail, directions, save; Saved (history, places, reuse); property QR with central editing.
+- Removed (Hikizan): points, rewards, achievements, check-ins.
+- Won't (this week): accounts, Japanese UI translation, push notifications, payments.

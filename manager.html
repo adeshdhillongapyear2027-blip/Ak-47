@@ -2,92 +2,155 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1e2f57">
-<title>Wakeru for buildings · Create a resident QR code</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Wakeru for Properties · Set up your building</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <style>
 .view{padding-bottom:60px}
-label{display:block;font-weight:500;margin:18px 0 8px}
+.top2{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.step{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.step i{width:26px;height:26px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
 textarea{min-height:84px;resize:vertical}
-#qr{display:grid;place-items:center;background:#fff;border-radius:var(--r2);padding:18px;margin-top:16px}
-#qr svg{width:min(260px,70vw);height:auto}
-.print{margin-top:16px}
-@media print{.noprint{display:none!important}body{background:#fff}.view{max-width:none}#qr svg{width:9cm}}
+.qrbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.qrbox .q{width:180px;height:180px;background:#fff;border-radius:16px;padding:10px;border:1px solid var(--line)}
+.qrbox .q svg{width:100%;height:100%}
+.keybox{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:var(--sunk);padding:10px;border-radius:10px}
+/* printable sign */
+#sign{display:none}
+@media print{
+  body{background:#fff}
+  .view{display:none}
+  #sign{display:block;padding:14mm;font-family:"Zen Kaku Gothic New",sans-serif;color:#111}
+  #sign h1{font-size:30pt;margin:0}
+  #sign .ja{font-size:16pt;color:#444}
+  #sign .grid{display:grid;grid-template-columns:1fr 62mm;gap:10mm;margin-top:8mm;align-items:start}
+  #sign table{width:100%;border-collapse:collapse;font-size:14pt}
+  #sign td{padding:3mm 0;border-bottom:1px solid #ccc}
+  #sign .q svg{width:62mm;height:62mm}
+  #sign .n{margin-top:6mm;font-size:12pt}
+}
 </style>
 </head>
 <body>
-<main class="view">
-  <div class="top noprint"><a class="brand" href="/" style="text-decoration:none;color:inherit"><span class="seal">分</span>Wakeru</a><span class="badge">For buildings</span></div>
-  <div class="noprint">
-    <h1>Give every resident your building's bin rules</h1>
-    <p class="muted" style="margin-top:8px">Fill this in once. Wakeru makes a QR code for your garbage area. Residents scan it and get your collection days, where to put bags and your notices — in English with Japanese — with no app download.</p>
-    <p class="small" style="margin-top:8px">Nothing you enter is sent to Wakeru's servers: it is stored inside the QR link itself. Anyone with the QR can read it, so don't include private details.</p>
-    <form id="f" autocomplete="off">
-      <label for="n">Building name</label><input id="n" required maxlength="80" placeholder="e.g. Sakura Share House Hongo">
-      <label for="m">City / ward</label><select id="m"></select>
-      <label for="a">Area or block <span class="small">(optional)</span></label><input id="a" maxlength="80" placeholder="e.g. Hongo 3-chome">
-      <label>Collection days</label><div id="sched" class="sched card"></div>
-      <label for="w">Where residents put garbage</label><textarea id="w" maxlength="240" placeholder="e.g. Garbage area by the bike parking. Use the green net for PET bottles."></textarea>
-      <label for="ne">Notice in English <span class="small">(optional)</span></label><textarea id="ne" maxlength="280" placeholder="e.g. Bags out by 8:00 on the day, not the night before — crows open them."></textarea>
-      <label for="nj">Notice in Japanese <span class="small">(optional)</span></label><textarea id="nj" lang="ja" maxlength="280" placeholder="例：前日の夜には出さないでください。"></textarea>
-      <label class="row" style="font-weight:400"><input type="checkbox" id="demo" style="width:auto;min-height:0"> This is demonstration data</label>
-      <button class="btn" style="margin-top:22px">Create QR code</button>
-      <button class="btn ghost" type="button" id="fillDemo" style="margin-top:10px">Fill with demo property</button>
-    </form>
-  </div>
-  <section id="out" hidden>
-    <h2 id="oTitle" style="margin-top:28px"></h2>
-    <p class="small">Scan to see this building's garbage rules · ごみ出しルールはこちら</p>
-    <div id="qr" aria-label="QR code"></div>
-    <div class="noprint">
-      <div class="row print"><button class="btn sm" id="copy">Copy link</button><button class="btn sm ghost" onclick="window.print()">Print</button><a class="btn sm ghost" id="open" target="_blank" rel="noopener">Open as a resident</a></div>
-      <p class="small" style="margin-top:10px;word-break:break-all" id="link"></p>
+<div class="view">
+  <div class="top2"><a class="brand" href="/business.html" style="text-decoration:none;color:inherit"><span class="seal">分</span>Wakeru <span class="ja" style="font-weight:400">for Properties</span></a><a class="small" href="/business.html">How it works</a></div>
+  <h1 id="ttl">Set up your building</h1>
+  <p class="small" style="margin-top:6px" id="sub">Residents scan one QR code and get your building's days, garbage area and notices — in English and Japanese. Edit any time; the printed QR keeps working.</p>
+
+  <div id="form">
+    <div class="step"><i>1</i><h2>Building</h2></div>
+    <div class="card">
+      <label class="f" for="fName">Building name</label><input id="fName" maxlength="80" placeholder="e.g. Sakura House Hongo">
+      <label class="f" for="fKind">Type</label><select id="fKind"><option value="apartment">Apartment / mansion</option><option value="share_house">Share house</option><option value="dorm">Student or company dorm</option><option value="hostel">Hostel / guesthouse</option><option value="hotel">Hotel</option><option value="other">Other</option></select>
+      <label class="f" for="fWard">Ward</label><select id="fWard"></select>
+      <div id="areaWrap"><label class="f" for="fArea">Area (町丁目)</label><select id="fArea"></select><div id="blockWrap"></div></div>
+      <div id="areaFree" hidden><label class="f" for="fAreaT">Area / neighbourhood</label><input id="fAreaT" maxlength="80" placeholder="e.g. Shibuya 2-chome"></div>
     </div>
-  </section>
-  <p class="foot noprint">Wakeru 分ける · student prototype. Building insights and multi-property management are planned, not built.</p>
-</main>
+
+    <div class="step"><i>2</i><h2>Collection days</h2></div>
+    <div class="card"><p class="small" id="schedNote">Tap the days for each type.</p><div id="sched" style="margin-top:10px"></div></div>
+
+    <div class="step"><i>3</i><h2>Garbage area &amp; notices</h2></div>
+    <div class="card">
+      <label class="f" for="fWhere">Where residents put garbage</label><input id="fWhere" maxlength="240" placeholder="e.g. Bike parking, left side. Use the yellow net for bottles.">
+      <label class="f" for="fNe">Notice (English)</label><textarea id="fNe" maxlength="400" placeholder="e.g. Please don't put garbage out the night before."></textarea>
+      <label class="f" for="fNj">お知らせ（日本語）</label><textarea id="fNj" maxlength="400" placeholder="例：前日の夜にごみを出さないでください。"></textarea>
+      <label class="f" for="fContact">Contact for residents (optional)</label><input id="fContact" maxlength="120" placeholder="e.g. Management office 03-0000-0000">
+      <label class="row small" style="margin-top:14px;gap:8px"><input type="checkbox" id="fDemo" style="width:20px;min-height:0;height:20px"> This is a demonstration property</label>
+    </div>
+    <button class="btn" id="fSave" style="margin-top:20px">Create QR code</button>
+    <button class="btn ghost" id="fDemoFill">Fill with a demo property</button>
+    <p class="err" id="fErr" hidden></p>
+  </div>
+
+  <div id="done" hidden>
+    <div class="step"><i>✓</i><h2 id="doneT">Your QR code is ready</h2></div>
+    <div class="card"><div class="qrbox"><div class="q" id="qr"></div><div style="flex:1;min-width:180px"><b id="dName"></b><p class="small" style="margin-top:4px">Residents scan this with their phone camera. It opens Wakeru with your building loaded — no download or account.</p>
+      <div class="stack" style="margin-top:12px"><button class="btn sm" id="dPrint">Print bilingual sign (A4)</button><button class="btn sm sec2" id="dCopy">Copy resident link</button><a class="btn sm sec2" id="dOpen" target="_blank" rel="noopener">Open as a resident</a></div></div></div></div>
+    <div class="card" style="margin-top:12px" id="keyCard"><b>Your private edit link</b><p class="small" style="margin-top:4px">Keep this safe — anyone with it can edit this building. It's also saved in this browser.</p><div class="keybox" id="dKey" style="margin-top:8px"></div><button class="btn sm sec2" id="dKeyCopy" style="margin-top:8px">Copy edit link</button></div>
+    <button class="btn sec2" id="dEdit" style="margin-top:12px">Edit building details</button>
+  </div>
+  <p class="foot">Wakeru for Properties · prototype. Bunkyo areas use the official FY2026 calendar; elsewhere enter your building's days. Resident data stays on residents' phones.</p>
+</div>
+<div id="sign"></div>
 <script src="/vendor/qrcode.js"></script>
 <script src="/data/rules.js"></script>
+<script src="/data/areas.js"></script>
 <script>
-{
-const $ = s => document.querySelector(s);
-const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const K = window.WAKERU_RULES.SCHEDULE_KEYS;
-const WARDS = [["13105","Bunkyo · 文京区 (verified rules)"],["13101","Chiyoda · 千代田区"],["13102","Chuo · 中央区"],["13103","Minato · 港区"],["13104","Shinjuku · 新宿区"],["13106","Taito · 台東区"],["13107","Sumida · 墨田区"],["13108","Koto · 江東区"],["13109","Shinagawa · 品川区"],["13110","Meguro · 目黒区"],["13111","Ota · 大田区"],["13112","Setagaya · 世田谷区"],["13113","Shibuya · 渋谷区"],["13114","Nakano · 中野区"],["13115","Suginami · 杉並区"],["13116","Toshima · 豊島区"],["13117","Kita · 北区"],["13118","Arakawa · 荒川区"],["13119","Itabashi · 板橋区"],["13120","Nerima · 練馬区"],["13121","Adachi · 足立区"],["13122","Katsushika · 葛飾区"],["13123","Edogawa · 江戸川区"]];
-$("#m").innerHTML = WARDS.map(w => `<option value="${w[0]}">${w[1]}</option>`).join("");
-let sc = { burnable: [], nonburnable: [], nonburnable_weeks: "all", plastic: [], resource: [] };
+(() => {
+const $ = s => document.querySelector(s), esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const { SCHEDULE_KEYS } = window.WAKERU_RULES, A = window.WAKERU_AREAS, WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], WDJ = ["日","月","火","水","木","金","土"];
+const WARDS = [["13101","Chiyoda","千代田区"],["13102","Chuo","中央区"],["13103","Minato","港区"],["13104","Shinjuku","新宿区"],["13105","Bunkyo","文京区"],["13106","Taito","台東区"],["13107","Sumida","墨田区"],["13108","Koto","江東区"],["13109","Shinagawa","品川区"],["13110","Meguro","目黒区"],["13111","Ota","大田区"],["13112","Setagaya","世田谷区"],["13113","Shibuya","渋谷区"],["13114","Nakano","中野区"],["13115","Suginami","杉並区"],["13116","Toshima","豊島区"],["13117","Kita","北区"],["13118","Arakawa","荒川区"],["13119","Itabashi","板橋区"],["13120","Nerima","練馬区"],["13121","Adachi","足立区"],["13122","Katsushika","葛飾区"],["13123","Edogawa","江戸川区"]];
+let sched = { burnable: [], nonburnable: [], nonburnable_weeks: "all", plastic: [], resource: [] }, official = false, block = null, editing = null;
+$("#fWard").innerHTML = WARDS.map(w => `<option value="${w[0]}"${w[0] === "13105" ? " selected" : ""}>${w[1]} · ${w[2]}</option>`).join("");
+$("#fArea").innerHTML = `<option value="">Choose…</option>` + A.towns().map(t => `<option value="${t.value}">${esc(t.label)}</option>`).join("");
 function drawSched() {
-  $("#sched").innerHTML = Object.entries(K).map(([k, m]) => `<div class="r"><b>${m.en} <span class="ja">${m.ja}</span></b><div class="wd">${WD.map((w, i) => `<button type="button" data-k="${k}" data-d="${i}" aria-pressed="${sc[k].includes(i)}">${w}</button>`).join("")}</div>${m.weeks ? `<select id="nw" style="margin-top:8px"><option value="all">Every week</option><option value="13">1st &amp; 3rd week</option><option value="24">2nd &amp; 4th week</option></select>` : ""}</div>`).join("");
-  $("#nw").value = sc.nonburnable_weeks;
+  $("#sched").innerHTML = `<div class="sched">${Object.entries(SCHEDULE_KEYS).map(([k, m]) => `<div class="r"><b>${m.en} <span class="ja">${m.ja}</span></b><div class="wd">${WD.map((w, i) => `<button type="button" data-k="${k}" data-d="${i}" aria-pressed="${sched[k].includes(i)}">${w}</button>`).join("")}</div>${m.weeks ? `<select id="fWeeks" style="margin-top:8px"><option value="all">Every week</option><option value="13">1st &amp; 3rd week (第1・第3)</option><option value="24">2nd &amp; 4th week (第2・第4)</option></select>` : ""}</div>`).join("")}</div>`;
+  $("#fWeeks").value = sched.nonburnable_weeks;
+  $("#schedNote").innerHTML = official ? `<span class="badge ok">Filled from Bunkyo's official calendar</span> Change them only if your building's collection point differs.` : "Tap the days for each type (from your area's official calendar).";
 }
-drawSched();
-$("#sched").onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k, d = +b.dataset.d; sc[k] = sc[k].includes(d) ? sc[k].filter(x => x !== d) : (sc[k].length >= K[k].max ? sc[k] : [...sc[k], d].sort()); drawSched(); };
-$("#sched").onchange = e => { if (e.target.id === "nw") sc.nonburnable_weeks = e.target.value; };
-$("#fillDemo").onclick = () => {
-  $("#n").value = "Demo Residence Hongo"; $("#m").value = "13105"; $("#a").value = "Hongo area (example)";
-  $("#w").value = "Garbage area to the left of the entrance. PET bottles in the green net, cans in the blue box, bottles in the yellow box.";
-  $("#ne").value = "Please put bags out by 8:00 on collection day, not the night before.";
-  $("#nj").value = "収集日の朝8時までに出してください。前日の夜には出さないでください。";
-  $("#demo").checked = true;
-  sc = { burnable: [2, 5], nonburnable: [1], nonburnable_weeks: "13", plastic: [3], resource: [4] }; drawSched();
-};
-const b64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-$("#f").onsubmit = e => {
-  e.preventDefault();
-  const cfg = { n: $("#n").value.trim(), m: $("#m").value, a: $("#a").value.trim(), w: $("#w").value.trim(), ne: $("#ne").value.trim(), nj: $("#nj").value.trim(), demo: $("#demo").checked, s: { b: sc.burnable, n: sc.nonburnable, nw: sc.nonburnable_weeks, p: sc.plastic, r: sc.resource } };
-  if (!cfg.n) return;
-  const url = `${location.origin}/#b=${b64url(JSON.stringify(cfg))}`;
-  const qr = qrcode(0, "M"); qr.addData(url); qr.make();
-  $("#qr").innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
-  $("#oTitle").textContent = cfg.n; $("#link").textContent = url; $("#open").href = url; $("#out").hidden = false;
-  $("#copy").onclick = () => navigator.clipboard?.writeText(url).then(() => $("#copy").textContent = "Copied", () => {});
-  $("#out").scrollIntoView({ behavior: "smooth" });
-};
+$("#sched").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k, d = +b.dataset.d, max = SCHEDULE_KEYS[k].max; if (sched[k].includes(d)) sched[k] = sched[k].filter(x => x !== d); else if (sched[k].length < max) sched[k] = [...sched[k], d].sort(); official = false; drawSched(); };
+$("#sched").onchange = e => { if (e.target.id === "fWeeks") { sched.nonburnable_weeks = e.target.value; official = false; drawSched(); } };
+function areaChanged() {
+  const bunkyo = $("#fWard").value === "13105";
+  $("#areaWrap").hidden = !bunkyo; $("#areaFree").hidden = bunkyo; $("#blockWrap").innerHTML = "";
+  if (!bunkyo || !$("#fArea").value) return;
+  const r = A.lookup("13105", $("#fArea").value, block);
+  if (r.status === "need_block") { $("#blockWrap").innerHTML = `<label class="f">Block (番地)</label><select id="fBlock"><option value="">Choose…</option>${r.options.map(o => `<option value="${o.block}">${esc(o.label)}</option>`).join("")}</select>`; $("#fBlock").onchange = e => { block = +e.target.value || null; areaChanged(); if (block) $("#fBlock").value = String(block); }; return; }
+  if (r.status === "ok") { sched = r.schedule; official = true; drawSched(); }
 }
+$("#fWard").onchange = () => { block = null; areaChanged(); };
+$("#fArea").onchange = () => { block = null; areaChanged(); };
+function profile() {
+  const ward = $("#fWard").value, bunkyo = ward === "13105";
+  return { name: $("#fName").value.trim(), kind: $("#fKind").value, muniCd: ward, area: bunkyo ? ($("#fArea").selectedOptions[0]?.value ? $("#fArea").selectedOptions[0].text : "") : $("#fAreaT").value.trim(),
+    where: $("#fWhere").value.trim(), notice_en: $("#fNe").value.trim(), notice_ja: $("#fNj").value.trim(), contact: $("#fContact").value.trim(), schedule: sched, demo: $("#fDemo").checked };
+}
+function fill(p) {
+  $("#fName").value = p.name || ""; $("#fKind").value = p.kind || "apartment"; $("#fWard").value = p.muniCd || "13105"; $("#fWhere").value = p.where || ""; $("#fNe").value = p.notice_en || ""; $("#fNj").value = p.notice_ja || ""; $("#fContact").value = p.contact || ""; $("#fDemo").checked = !!p.demo;
+  const opt = [...$("#fArea").options].find(o => o.text === p.area); if (opt) $("#fArea").value = opt.value; else $("#fAreaT").value = p.area || "";
+  sched = Object.assign({ burnable: [], nonburnable: [], nonburnable_weeks: "all", plastic: [], resource: [] }, p.schedule || {}); official = false;
+  $("#areaWrap").hidden = p.muniCd !== "13105"; $("#areaFree").hidden = p.muniCd === "13105"; drawSched();
+}
+$("#fDemoFill").onclick = () => { $("#fName").value = "Demo Residence Hongo"; $("#fWard").value = "13105"; $("#fArea").value = "本郷3丁目"; block = null; areaChanged(); $("#fWhere").value = "Bike parking, left of the entrance. Bottles and cans go in the yellow crate."; $("#fNe").value = "Please put garbage out on the morning of collection, by 8:00 — not the night before."; $("#fNj").value = "ごみは収集日の朝8時までに出してください。前日の夜には出さないでください。"; $("#fDemo").checked = true; };
+const keyStore = () => { try { return JSON.parse(localStorage.getItem("wakeru.mgr") || "{}"); } catch { return {}; } };
+$("#fSave").onclick = async () => {
+  const p = profile(), err = $("#fErr"); err.hidden = true;
+  if (!p.name) { err.hidden = false; err.textContent = "Add the building name."; return; }
+  if (!Object.keys(SCHEDULE_KEYS).some(k => p.schedule[k].length)) { err.hidden = false; err.textContent = "Add at least one collection day."; return; }
+  $("#fSave").disabled = true; $("#fSave").textContent = editing ? "Saving…" : "Creating…";
+  try {
+    const r = await fetch(editing ? `/api/property?id=${editing.id}` : "/api/property", { method: editing ? "PUT" : "POST", headers: { "Content-Type": "application/json", ...(editing ? { "X-Edit-Key": editing.key } : {}) }, body: JSON.stringify(p) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || "save");
+    const key = editing ? editing.key : j.edit_key; const ks = keyStore(); ks[j.id] = key; localStorage.setItem("wakeru.mgr", JSON.stringify(ks));
+    editing = { id: j.id, key }; showDone(j, key);
+  } catch (e) { err.hidden = false; err.textContent = e.message === "rate_limited" ? "Too many buildings created from here. Try again later." : e.message === "bad_key" ? "This edit link isn't valid." : "Couldn't save right now. Please try again."; }
+  finally { $("#fSave").disabled = false; $("#fSave").textContent = editing ? "Save changes" : "Create QR code"; }
+};
+function qrSvg(url) { const q = qrcode(0, "M"); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+function showDone(p, key) {
+  const url = `${location.origin}/?p=${p.id}`, edit = `${location.origin}/manager.html#edit=${p.id}.${key}`;
+  $("#form").hidden = true; $("#done").hidden = false; $("#ttl").textContent = p.name; $("#sub").textContent = `Updated ${new Date(p.updated_at).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" })}. Changes reach residents the next time they open Wakeru.`;
+  $("#qr").innerHTML = qrSvg(url); $("#dName").textContent = p.name; $("#dOpen").href = url; $("#dKey").textContent = edit;
+  $("#dCopy").onclick = () => navigator.clipboard.writeText(url).then(() => $("#dCopy").textContent = "Copied ✓");
+  $("#dKeyCopy").onclick = () => navigator.clipboard.writeText(edit).then(() => $("#dKeyCopy").textContent = "Copied ✓");
+  $("#dEdit").onclick = () => { $("#form").hidden = false; $("#done").hidden = true; $("#ttl").textContent = "Edit building"; $("#fSave").textContent = "Save changes"; fill(p); window.scrollTo(0, 0); };
+  const rows = Object.entries(SCHEDULE_KEYS).filter(([k]) => p.schedule[k].length).map(([k, m]) => `<tr><td><b>${m.en}</b><br><span class="ja">${m.ja}</span></td><td style="text-align:right"><b>${p.schedule[k].map(d => WD[d]).join(" & ")}</b><br><span class="ja">${p.schedule[k].map(d => WDJ[d] + "曜日").join("・")}${k === "nonburnable" && p.schedule.nonburnable_weeks !== "all" ? (p.schedule.nonburnable_weeks === "13" ? "（第1・第3）" : "（第2・第4）") : ""}</span></td></tr>`).join("");
+  $("#sign").innerHTML = `<h1>Garbage &amp; recycling</h1><div class="ja">ごみ・資源の出し方 — ${esc(p.name)}</div><div class="grid"><div><table>${rows}</table><p class="n"><b>Out by 8:00 on collection day.</b> 収集日の朝8時までに出してください。</p>${p.where ? `<p class="n">${esc(p.where)}</p>` : ""}${p.notice_en ? `<p class="n">${esc(p.notice_en)}</p>` : ""}${p.notice_ja ? `<p class="n">${esc(p.notice_ja)}</p>` : ""}</div><div class="q">${qrSvg(url)}<p class="n" style="text-align:center"><b>Not sure where it goes?</b><br>Scan for this building's rules<br>スキャンして分別を確認</p></div></div>`;
+  $("#dPrint").onclick = () => window.print();
+  window.scrollTo(0, 0);
+}
+async function boot() {
+  drawSched(); areaChanged();
+  const m = /#edit=([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (m) { try { const r = await fetch(`/api/property?id=${m[1]}`); const p = await r.json(); if (!r.ok) throw 0; editing = { id: m[1], key: m[2] }; showDone(p, m[2]); } catch { $("#fErr").hidden = false; $("#fErr").textContent = "That building couldn't be found."; } }
+}
+boot();
+})();
 </script>
 </body>
 </html>

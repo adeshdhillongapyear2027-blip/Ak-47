@@ -36,3 +36,7 @@ See the user-test kit (to be added in `docs/`).
 | Smartphone | ✓ mobile phone |
 | Greasy pizza box | ✓ dirty paper (2nd run) |
 Failures were Google free-tier overload (503), not wrong answers. Typical successful scan: 1–4 s.
+
+## v2 automated tests (16 Dec)
+`node tests/server.js &` then `node tests/api.test.js` (23 checks) and `python3 tests/ui.test.py` (73 checks: 390 & 360 px journeys, location allowed / denied / absent, search, map filters & detail, cached scans, Saved, property create → edit → resident QR, business page).
+Map tiles are stubbed locally (the sandbox can't reach OpenFreeMap); the real tile look must be checked on the live site.

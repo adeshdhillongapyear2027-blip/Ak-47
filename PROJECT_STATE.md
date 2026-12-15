@@ -1,19 +1,18 @@
 ```yaml
 project: Wakeru
-current_phase: DEPLOYED → USER TESTING
-last_verified_checkpoint: "2026-12-16 00:20 JST · live site + real Gemini verified; local API 23/23, UI 45/45"
-architecture: "Vanilla static app on Netlify + Netlify Functions (netlify/functions/* wrap api/*.js): /api/scan (Gemini), /api/locate (GSI), /api/places (OSM Overpass, CDN-cached), /api/health; rules engine data/rules.js"
+version: v2.0 (founder acceptance-test release)
+current_phase: V2 BUILT → DEPLOY + LIVE CHECK → EXTERNAL USER TESTS
+last_verified_checkpoint: "2026-12-16 02:30 JST · local API 23/23, UI 73/73 (390 + 360 px, location allow/deny, building QR)"
 deployment_url: https://wakeru-japan.netlify.app
-hosting: "Netlify Free (300 credits/month; ~15 per production deploy). Vercel abandoned: phone verification."
+hosting: "Netlify Free (300 credits/month, ~15 per deploy) + Netlify Functions + Netlify Blobs (map tile cache, property profiles)"
 repository: https://github.com/adeshdhillongapyear2027-blip/Ak-47
-ai_model: "gemini-flash-lite-latest (only model with free-tier quota on our key; flash-latest = 429, 2.5-flash/2.5-flash-lite = 404)"
-verified_features: [live site public, /api/health ai_configured true, /api/locate Bunkyo, real Gemini text scans, live end-to-end UI scan (jam jar, 4 s), onboarding, rules engine, building QR, points]
-live_ai_test_2026_12_16: "10 items: first run 7/10 OK (PET, snack packaging, can, box, AA batteries, umbrella, smartphone); 3 failed on Google 503 overload → added retries; retest: jam jar + pizza box OK, newspaper timed out once → retry-on-timeout added"
-untested_features: [photo scans from a real phone camera, calendar photo, map with live OSM data (public Overpass servers down 16 Dec 00:00 JST), .ics in real calendars]
-known_bugs: ["Map: shows 'try again' while public Overpass servers are down"]
-manual_actions_required: [5 real user tests (Wed 16 Dec)]
-remaining_p0: [user tests, map data snapshot fallback, deck v2/v3, 1-min video, rehearsals]
-cost_to_date: "$0"
-risks: [Netlify credits run out if we deploy too often (site pauses), Gemini free-tier 503s at peak, Overpass outages, only Bunkyo verified]
-next_action: "Retry map when Overpass recovers; bake an OSM snapshot of demo areas as fallback"
+ai_model: "gemini-flash-lite-latest (only model with free quota on our key)"
+map_stack: "MapLibre GL 5 (vendored) + OpenFreeMap tiles (free, no key) + OSM data via Overpass, cached per tile in Blobs"
+navigation: [Home, Map, Scan, Saved, Profile]
+removed_in_v2: [points, levels, achievements, check-ins, Rewards tab, dark theme]
+verified_features_local: [onboarding 4 steps, GPS + confirm, denied-location help + search, official Bunkyo days by area, home collection/scan/map/recent, full calendar, MapLibre map + filters + detail + save, typed scan + cached repeat, Saved tabs, property create/edit/QR/sign, resident QR flow]
+not_yet_verified_live: [v2 deploy, real map tiles look, Blobs on Netlify, real photo scan from a phone camera, Overpass availability, Netlify Forms]
+known_limits: ["Official days: Bunkyo only", "Accounts/sync not built (guest only, disclosed)", "Japanese UI language not built (bilingual labels only)", "Bin data = OSM community, sparse in Japan"]
+manual_actions_required: ["5 external user tests (Wed 16 Dec)", "Phone check of location + camera (2 min)"]
+next_action: "Deploy v2 once, verify live in Chrome, update deck"
 ```
