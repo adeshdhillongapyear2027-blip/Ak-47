@@ -60,7 +60,10 @@ module.exports = async (req, res) => {
 
   if (cached && Date.now() - Date.parse(cached.fetched_at) < FRESH_MS) return ok({ ...meta, points: cached.points, fetched_at: cached.fetched_at, cache: "fresh" }, 21600);
 
-  const points = await fromOverpass(bboxOf(tile), Date.now() + 22000);
+  // Circuit breaker: after Overpass fails, skip it for 10 minutes so users get the fallback instantly.
+  let downUntil = 0; try { downUntil = (await db.get("_overpass_down"))?.until || 0; } catch {}
+  const points = Date.now() < downUntil ? null : await fromOverpass(bboxOf(tile), Date.now() + 15000);
+  if (!points && Date.now() >= downUntil) { try { await db.set("_overpass_down", { until: Date.now() + 10 * 60 * 1000 }); } catch {} }
   if (points) {
     const rec = { points, fetched_at: new Date().toISOString() };
     try { await db.set(key, rec); } catch { /* serving still works */ }

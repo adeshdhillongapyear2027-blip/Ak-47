@@ -541,7 +541,10 @@ async function initPreview() {
     prevMap.on("error", () => {});
     await new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; prevMap.once("load", f); setTimeout(f, 4000); }); if (!$("#mp")) return; prevMap.resize();
     if (ref.why === "you") new ml.Marker({ element: meEl() }).setLngLat([ref.c[1], ref.c[0]]).addTo(prevMap);
-    let data; try { data = await nearby(ref.c[0], ref.c[1]); } catch { await idle(prevMap); data = { points: tilePoints(prevMap), tiles: true }; } if (!$("#mp")) return;
+    const srv = nearby(ref.c[0], ref.c[1]).catch(() => null);
+    let data = await Promise.race([srv, new Promise(r => setTimeout(() => r("slow"), 2500))]);
+    if (!data || data === "slow") { await idle(prevMap); const tp = { points: tilePoints(prevMap), tiles: true }; data = data === "slow" && !tp.points.length ? (await srv) || tp : tp; }
+    if (!$("#mp")) return;
     const pts = data.points.map(p => Object.assign({}, p, { dist: distM(ref.c, [p.lat, p.lon]) })).sort((a, b) => a.dist - b.dist);
     const want = S.mapFilter && S.mapFilter !== "all" ? FILTERS.find(f => f[0] === S.mapFilter)?.[2] : null;
     const shown = (want ? pts.filter(want) : pts).slice(0, 12);
@@ -614,7 +617,18 @@ async function loadArea(c) {
   lastFetch = c; $("#mArea").hidden = true; mapState.sel = null; selMarker?.remove();
   $("#mHead").innerHTML = `<div class="row"><span class="spin"></span><b>Finding bins nearby…</b></div>`; $("#mBody").innerHTML = [1, 2, 3].map(() => `<div class="skel" style="height:44px;margin:10px 0"></div>`).join("");
   try {
-    mapState.data = await nearby(c[0], c[1]); paintFilters(); paintPoints(); paintList();
+    const srv = nearby(c[0], c[1]);
+    const first = await Promise.race([srv.catch(() => null), new Promise(r => setTimeout(() => r("slow"), 2500))]);
+    if (first === "slow" && fullMap) {
+      await idle(fullMap); const pts = tilePoints(fullMap);
+      if (pts.length) { mapState.data = { points: pts, tiles: true }; paintFilters(); paintPoints(); paintList(); }
+      const later = await srv.catch(() => null);
+      if (later && lastFetch === c && !mapState.sel) { mapState.data = later; paintFilters(); paintPoints(); paintList(); }
+      if (later || pts.length) return;
+      throw new Error("map_unavailable");
+    }
+    if (!first) throw new Error("map_unavailable");
+    mapState.data = first; paintFilters(); paintPoints(); paintList();
   } catch (e) {
     if (fullMap) { await idle(fullMap); const pts = tilePoints(fullMap); if (pts.length || fullMap.getZoom() >= 13.5) { mapState.data = { points: pts, tiles: true }; paintFilters(); paintPoints(); paintList(); return; } }
     $("#mHead").innerHTML = `<b>Map data unavailable</b>`;
