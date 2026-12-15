@@ -21,3 +21,18 @@ python3 tests/ui.test.py   # full journeys at 390x844 and 360x740, screenshots i
 - real users.
 
 See the user-test kit (to be added in `docs/`).
+
+## Live AI test · 16 Dec 2026 (wakeru-japan.netlify.app, real Gemini)
+| Item | Result |
+|---|---|
+| PET bottle with cap + label | ✓ 3 parts: bottle / cap / label |
+| Plastic snack packaging | ✓ plastic packaging |
+| Aluminium can | ✓ drink can |
+| Glass jam jar | ✓ jar + metal lid (2nd run, after 503 retry) |
+| Newspaper | ✗ Google 503/timeout twice → retry-on-timeout added |
+| Cardboard box | ✓ cardboard, >30 cm |
+| AA batteries | ✓ dry battery |
+| Broken umbrella | ✓ metal, broken, >30 cm |
+| Smartphone | ✓ mobile phone |
+| Greasy pizza box | ✓ dirty paper (2nd run) |
+Failures were Google free-tier overload (503), not wrong answers. Typical successful scan: 1–4 s.

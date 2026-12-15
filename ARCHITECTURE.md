@@ -1,12 +1,12 @@
 # Architecture
 
 ```
-Phone browser ──► index.html + app.js (static, Vercel CDN)
+Phone browser ──► index.html + app.js (static, Netlify CDN)
   │  data/rules.js   rules engine: material → municipal category (+source)
   │  data/samples.js stored demo identifications (offline-safe demo)
-  ├─► /api/scan    (Vercel function) → Google Gemini (key server-side)
+  ├─► /api/scan    (Netlify function) → Google Gemini (key server-side)
   │                 returns validated JSON: item, components{material, condition, size}, reuse
-  ├─► /api/locate  (Vercel function) → GSI reverse geocoder → municipality code
+  ├─► /api/locate  (Netlify function) → GSI reverse geocoder → municipality code
   └─► Overpass API (OpenStreetMap) → bins & recycling points near the user
 ```
 

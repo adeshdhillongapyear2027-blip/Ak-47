@@ -50,7 +50,7 @@ Task: identify the item, then split it into the parts a resident must separate (
 For each part choose: material (enum), condition (enum), size_over_30cm (any side about 30 cm or more), and generic_category = your best guess under typical Tokyo 23-ward rules (shown to users only as UNVERIFIED guidance).
 Materials: glass_bottle_drink = any glass bottle or jar that held food or drink (jam jars included); glass_other = drinking glasses, window glass, cosmetic or medicine bottles. Condition: assume clean and empty unless the description or photo shows dirt, contents or damage.
 Do NOT state disposal days, places, phone numbers, URLs, prices or legal rules. The app adds verified rules itself.
-reuse: up to 3 genuinely practical options (reuse, repair, donate, give_away, resell, take_back) for someone living in Japan. If none make sense (food waste, broken glass, used tissue), return an empty list. Never give prices.
+reuse: up to 3 genuinely practical options (reuse, repair, donate, give_away, resell, take_back) for someone living in Japan. If none make sense (food waste, broken glass, used tissue), return an empty list. Never give prices. idea = a complete short phrase under 60 characters; how = one or two sentences.
 If the input is unclear, not a disposable item, or shows a person, set recognized=false, components=[], and ask one short clarification_question.
 confidence: 0..1 for the item identification.
 warnings: short safety notes only when relevant (e.g. lithium battery fire risk, sharp edges).
@@ -117,7 +117,7 @@ function cleanItem(d) {
       size_over_30cm: !!c.size_over_30cm,
       generic_category: GENERIC.includes(c.generic_category) ? c.generic_category : "unknown"
     })),
-    reuse: (Array.isArray(d.reuse) ? d.reuse : []).slice(0, 3).filter(x => REUSE.includes(x.kind)).map(x => ({ kind: x.kind, idea: clip(x.idea, 70), how: clip(x.how, 220) })),
+    reuse: (Array.isArray(d.reuse) ? d.reuse : []).slice(0, 3).filter(x => REUSE.includes(x.kind)).map(x => ({ kind: x.kind, idea: clip(x.idea, 90), how: clip(x.how, 220) })),
     warnings: (Array.isArray(d.warnings) ? d.warnings : []).slice(0, 3).map(w => clip(w, 160))
   };
 }

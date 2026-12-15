@@ -1,20 +1,19 @@
 ```yaml
 project: Wakeru
-current_phase: BUILD → DEPLOY
-last_verified_checkpoint: "2026-12-15 22:30 JST · API 20/20, UI 45/45 (local, fixtures)"
-architecture: "Vanilla static app + Vercel functions (/api/scan Gemini, /api/locate GSI) + rules engine data/rules.js"
-deployment_url: https://wakeru-japan.netlify.app  # Netlify; Vercel needed phone verification
+current_phase: DEPLOYED → USER TESTING
+last_verified_checkpoint: "2026-12-16 00:20 JST · live site + real Gemini verified; local API 23/23, UI 45/45"
+architecture: "Vanilla static app on Netlify + Netlify Functions (netlify/functions/* wrap api/*.js): /api/scan (Gemini), /api/locate (GSI), /api/places (OSM Overpass, CDN-cached), /api/health; rules engine data/rules.js"
+deployment_url: https://wakeru-japan.netlify.app
+hosting: "Netlify Free (300 credits/month; ~15 per production deploy). Vercel abandoned: phone verification."
 repository: https://github.com/adeshdhillongapyear2027-blip/Ak-47
-verified_features: [onboarding, GPS→municipality (mocked), manual ward, schedule editor + limits, home today/week, demo samples through rules engine, verified badges + sources, consent sheet, AI result rendering (mocked), clarification, unsupported-ward labelling, points dedupe + ledger, building QR create→resident flow, no overflow 360/390]
-untested_features: [real Gemini, live Overpass/tiles, calendar photo with real image, .ics in real calendars, physical phones]
-known_bugs: []
-research_completed: [Bunkyo official rules (B1–B5), Gemini pricing/free tier, GSI geocoder]
-academic_alignment: "5 judging criteria; real user tests pending (Wed)"
-manual_actions_required: [Gemini API key → Vercel env, Vercel import of repo, 5 real user tests]
-remaining_p0: [deploy + verify live, 10-item real AI test, user tests, deck, video, demo script, Q&A, checklist]
-remaining_p1: [research for pitch (market, legal, competitors), more municipalities]
+ai_model: "gemini-flash-lite-latest (only model with free-tier quota on our key; flash-latest = 429, 2.5-flash/2.5-flash-lite = 404)"
+verified_features: [live site public, /api/health ai_configured true, /api/locate Bunkyo, real Gemini text scans, live end-to-end UI scan (jam jar, 4 s), onboarding, rules engine, building QR, points]
+live_ai_test_2026_12_16: "10 items: first run 7/10 OK (PET, snack packaging, can, box, AA batteries, umbrella, smartphone); 3 failed on Google 503 overload → added retries; retest: jam jar + pizza box OK, newspaper timed out once → retry-on-timeout added"
+untested_features: [photo scans from a real phone camera, calendar photo, map with live OSM data (public Overpass servers down 16 Dec 00:00 JST), .ics in real calendars]
+known_bugs: ["Map: shows 'try again' while public Overpass servers are down"]
+manual_actions_required: [5 real user tests (Wed 16 Dec)]
+remaining_p0: [user tests, map data snapshot fallback, deck v2/v3, 1-min video, rehearsals]
 cost_to_date: "$0"
-estimated_remaining_cost: "$0 (Gemini free tier, Vercel Hobby)"
-risks: [free-tier rate limits during the pitch, OSM coverage thin, only Bunkyo verified]
-next_action: "Verify the deployed URL with /api/health, then run the 10-item AI test"
+risks: [Netlify credits run out if we deploy too often (site pauses), Gemini free-tier 503s at peak, Overpass outages, only Bunkyo verified]
+next_action: "Retry map when Overpass recovers; bake an OSM snapshot of demo areas as fallback"
 ```
