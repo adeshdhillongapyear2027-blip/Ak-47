@@ -62,7 +62,8 @@ Only report what is printed. If unreadable or not a calendar, set readable=false
 note: one short English sentence on anything unclear.`;
 
 // Free-tier keys (Dec 2026): flash-latest has no free quota, 2.5-flash is retired; lite works.
-const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-flash-latest"].filter(Boolean);
+const MODELS = [process.env.GEMINI_MODEL, "gemini-flash-lite-latest", "gemini-2.5-flash-lite"].filter(Boolean);
+const BACKOFF = [500, 1200, 2000]; // Google returns 503 when the free model is briefly overloaded
 
 async function callGemini(prompt, schema, text, image) {
   const key = process.env.GEMINI_API_KEY;
@@ -77,20 +78,20 @@ async function callGemini(prompt, schema, text, image) {
   // Total time budget: Netlify functions stop at ~10 s, Vercel at 30 s.
   const deadline = Date.now() + (Number(process.env.SCAN_BUDGET_MS) || (process.env.NETLIFY ? 9300 : 25000));
   for (const model of MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 4; attempt++) {
       const left = deadline - Date.now();
       if (left < 1500) return { error: "timeout", status: 504 };
       let r;
       try {
         r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body
-        }, Math.min(20000, left));
+        }, Math.min(12000, left));
       } catch (e) { lastErr = "timeout"; trace.push({ model, s: "timeout", ms: Date.now() - (deadline - left) }); break; }
       trace.push({ model, s: r.status, ms: Date.now() - (deadline - left) });
       if (!r.ok) trace[trace.length - 1].e = (await r.clone().text()).replace(/\s+/g, " ").slice(0, 160);
       if (r.status === 404 || r.status === 400 && attempt === 0 && /not found|not supported/i.test(await r.clone().text())) { lastErr = "model_unavailable:" + model; break; }
       if (r.status === 429) { saw429 = true; lastErr = "busy"; break; } // try the next model: quotas are per model
-      if (r.status >= 500) { lastErr = "upstream_" + r.status; await new Promise(s => setTimeout(s, 800)); continue; }
+      if (r.status >= 500) { lastErr = "upstream_" + r.status; if (attempt < 3) await new Promise(s => setTimeout(s, BACKOFF[attempt])); continue; }
       if (!r.ok) { lastErr = "upstream_" + r.status; break; }
       const j = await r.json();
       const out = j?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";

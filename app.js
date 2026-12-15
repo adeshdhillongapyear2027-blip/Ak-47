@@ -337,7 +337,7 @@ function apiErrorText(e) {
   const m = e.message || "";
   if (m === "ai_not_configured") return "Live AI isn't switched on for this site yet. Try a demo item above.";
   if (m === "rate_limited" || m === "busy") return "Lots of scans right now. Please wait a minute and try again.";
-  if (m === "timeout") return "That took too long. Check your connection and try again.";
+  if (m === "timeout" || /^upstream_5/.test(m)) return "The AI is busy for a moment. Try again in a few seconds, or try a demo item above.";
   if (m === "image_too_large" || m === "bad_image") return "That image couldn't be used. Try another photo.";
   if (/Failed to fetch|NetworkError|load failed/i.test(m)) return "Couldn't reach Wakeru. Check your connection.";
   return "Something went wrong identifying that. Try again, type the item name, or use a demo item.";
