@@ -20,4 +20,8 @@ Each entry is one change, made because of something actually observed. Team feed
 | v2.0 | 16 Dec | Founder: features exist to look comprehensive (Hikizan) | Removed: points, rewards tab, check-in buttons, "I sorted it correctly", dark theme, separate mode toggle (now in the location chip). | — |
 | v2.0 | 16 Dec | Founder: monetisation not compelling | Wakeru for Properties: business page with sourced problem evidence, ROI calculator, plans marked as hypotheses; property profiles stored server-side with random id + secret edit key, so the printed QR never changes; printable bilingual A4 sign. | 15–18 |
 
+| v2.1 | 16 Dec | Live check: every public Overpass server down (de: no reply; kumi/coffee: missing database) → empty map | Fallback reads OSM bins & recycling points from the vector map tiles already on screen (110 bins / 68 recycling points around Hongo); filters limited to what that data supports | live check |
+| v2.1 | 16 Dec | Live check: “本郷3丁目” search listed Hokkaido first | Results ranked by distance to the user's area, Tokyo first otherwise | live check |
+| v2.1 | 16 Dec | Live check: grey bin markers hard to see; map credit covered preview caption | Larger, darker markers; credit moved to top corner | live check |
+
 **External user tests (T01–T05): not done yet. The founder test above is internal and is not counted as user testing.**

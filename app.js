@@ -450,7 +450,7 @@ document.addEventListener("click", e => { const h = e.target.closest("[data-hist
 
 /* ---------- nearby data (shared by home preview + map) ---------- */
 const KINDS = {
-  bin: { label: "Public bin", ja: "ごみ箱", color: "#5d6470", tint: "#eceef1", icon: "bin" },
+  bin: { label: "Public bin", ja: "ごみ箱", color: "#3b4250", tint: "#eceef1", icon: "bin" },
   battery: { label: "Battery collection", ja: "電池回収", color: "#3a5fae", tint: "#e8eef9", icon: "battery" },
   bottles: { label: "Bottle & can recycling", ja: "ペットボトル・缶", color: "#2f7a80", tint: "#e3f1f1", icon: "bottle" },
   recycle: { label: "Recycling point", ja: "リサイクル", color: "#2f6a48", tint: "#e6f0ea", icon: "recycle" },
@@ -536,7 +536,8 @@ async function initPreview() {
   if (!mapState.me && (await permState()) === "granted") { getCoords().then(p => { mapState.me = [p.coords.latitude, p.coords.longitude]; }).catch(() => {}); }
   try {
     const ml = await loadMapLib(); if (!$("#mp")) return;
-    prevMap?.remove(); prevMap = new ml.Map({ container: "mp", style: STYLE, center: [ref.c[1], ref.c[0]], zoom: 15, interactive: false, attributionControl: { compact: true } });
+    prevMap?.remove(); prevMap = new ml.Map({ container: "mp", style: STYLE, center: [ref.c[1], ref.c[0]], zoom: 15, interactive: false, attributionControl: false });
+    prevMap.addControl(new ml.AttributionControl({ compact: true }), "top-right");
     prevMap.on("error", () => {});
     await new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; prevMap.once("load", f); setTimeout(f, 4000); }); if (!$("#mp")) return; prevMap.resize();
     if (ref.why === "you") new ml.Marker({ element: meEl() }).setLngLat([ref.c[1], ref.c[0]]).addTo(prevMap);
@@ -547,7 +548,7 @@ async function initPreview() {
     shown.forEach(p => new ml.Marker({ element: pinEl(p) }).setLngLat([p.lon, p.lat]).addTo(prevMap));
     const near = shown[0];
     if (near && near.dist < 1500) { const b = new ml.LngLatBounds([ref.c[1], ref.c[0]], [ref.c[1], ref.c[0]]); shown.slice(0, 5).forEach(p => b.extend([p.lon, p.lat])); prevMap.fitBounds(b, { padding: { top: 30, bottom: 80, left: 30, right: 30 }, maxZoom: 17, duration: 0 }); }
-    $("#mpCap").innerHTML = near ? `<span class="ico" style="background:${KINDS[near.kind].tint};color:${KINDS[near.kind].color};width:34px;height:34px">${ic(KINDS[near.kind].icon)}</span><span class="tx"><b>${esc(titleOf(near))}</b>${fmtDist(near.dist)} · ${walk(near.dist)} · ${pts.filter(p => p.dist < 1000).length} within 1 km</span><span class="go">Map ${ic("chev")}</span>`
+    $("#mpCap").innerHTML = near ? `<span class="ico" style="background:${KINDS[near.kind].tint};color:${KINDS[near.kind].color};width:34px;height:34px">${ic(KINDS[near.kind].icon)}</span><span class="tx"><b>${esc(titleOf(near))}</b>${fmtDist(near.dist)} · ${walk(near.dist)} · ${pts.filter(p => p.dist < 1000).length} nearby</span><span class="go">Map ${ic("chev")}</span>`
       : `<span class="tx"><b>No mapped bins nearby</b>Public bins are rare in Japan. Open the map to search elsewhere.</span><span class="go">Map ${ic("chev")}</span>`;
   } catch (e) {
     const cap = $("#mpCap"); if (cap) cap.innerHTML = `<span class="tx"><b>The map couldn't load</b>Check your connection, or open the map to try again.</span><span class="go">Map ${ic("chev")}</span>`;
@@ -586,7 +587,7 @@ async function renderMap(opts) {
     fullMap.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 15 });
     fullMap.addLayer({ id: "cl", type: "circle", source: "pts", filter: ["has", "point_count"], paint: { "circle-color": "#1e2f57", "circle-opacity": .92, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 30, 25], "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
     fullMap.addLayer({ id: "cln", type: "symbol", source: "pts", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 13 }, paint: { "text-color": "#fff" } });
-    fullMap.addLayer({ id: "pt", type: "circle", source: "pts", filter: ["!", ["has", "point_count"]], paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 6, 17, 10], "circle-stroke-width": 2.5, "circle-stroke-color": "#fff" } });
+    fullMap.addLayer({ id: "pt", type: "circle", source: "pts", filter: ["!", ["has", "point_count"]], paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 6, 15, 9, 18, 13], "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
     fullMap.on("click", "cl", e => { const f = e.features[0]; fullMap.getSource("pts").getClusterExpansionZoom(f.properties.cluster_id).then(z => fullMap.easeTo({ center: f.geometry.coordinates, zoom: z + .3 })); });
     fullMap.on("click", "pt", e => { const id = e.features[0].properties.id; const p = mapState.data?.points.find(x => x.id === id); if (p) selectPoint(p, false); });
     ["cl", "pt"].forEach(l => { fullMap.on("mouseenter", l, () => fullMap.getCanvas().style.cursor = "pointer"); fullMap.on("mouseleave", l, () => fullMap.getCanvas().style.cursor = ""); });

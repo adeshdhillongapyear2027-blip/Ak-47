@@ -37,7 +37,7 @@ with sync_playwright() as p:
         ok(f"{W} home: collection card + 7-day strip", pg.locator(".coll").is_visible() and pg.locator(".week .d").count() == 7)
         ok(f"{W} home: official source line", "Official" in pg.locator(".coll .foot").inner_text())
         ok(f"{W} home: scan hero with camera, upload, type", pg.locator("#hCam").count() == 1 and pg.locator("#hUp").count() == 1 and pg.locator("#hType").count() == 1)
-        ok(f"{W} home: map preview shows nearest real point", "Drink recycling box" in pg.locator("#mpCap").inner_text(), pg.locator("#mpCap").inner_text())
+        ok(f"{W} home: map preview shows nearest real point", "Drink recycling box" in pg.locator("#mpCap").inner_text() and "nearby" in pg.locator("#mpCap").inner_text(), pg.locator("#mpCap").inner_text())
         ok(f"{W} no points/rewards anywhere", pg.locator("text=/\\+\\d+|Rewards|points/i").count() == 0)
         ok(f"{W} home: no horizontal scroll", not overflow(pg))
         shot("06-home.png"); shot("06-home-full.png", full_page=True)

@@ -40,3 +40,9 @@ Failures were Google free-tier overload (503), not wrong answers. Typical succes
 ## v2 automated tests (16 Dec)
 `node tests/server.js &` then `node tests/api.test.js` (23 checks) and `python3 tests/ui.test.py` (73 checks: 390 & 360 px journeys, location allowed / denied / absent, search, map filters & detail, cached scans, Saved, property create → edit → resident QR, business page).
 Map tiles are stubbed locally (the sandbox can't reach OpenFreeMap); the real tile look must be checked on the live site.
+
+## Live checks · 16 Dec 2026 (wakeru-japan.netlify.app, real services)
+- Real photo (CC BY 4.0 photo of a PET bottle, uploaded through "Upload a photo"): recognised "PET bottle" 98%; body → Bottles·cans·PET (official Bunkyo rule, next: today by 8:00), cap → Plastic (Sat). First attempt failed while Google's free tier was overloaded (clear "AI is busy" message shown).
+- Address search 本郷3丁目 → Bunkyo first; official Hongo 3-chome days applied; home preview shows real nearby recycling points from OSM tiles.
+- Map: real OpenFreeMap tiles with English + Japanese labels; Overpass down → tile fallback lists 70 points (55 bins, 15 recycling) around Todaimae.
+- Not yet checked on a physical phone: GPS permission prompt (iPhone Safari / Android Chrome), camera capture.
