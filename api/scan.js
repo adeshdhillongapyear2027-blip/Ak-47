@@ -73,13 +73,17 @@ async function callGemini(prompt, schema, text, image) {
     generationConfig: { temperature: 0.2, responseMimeType: "application/json", responseSchema: schema, maxOutputTokens: 1500 }
   });
   let lastErr = "unknown";
+  // Total time budget: Netlify functions stop at ~10 s, Vercel at 30 s.
+  const deadline = Date.now() + (Number(process.env.SCAN_BUDGET_MS) || (process.env.NETLIFY ? 9300 : 25000));
   for (const model of MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
+      const left = deadline - Date.now();
+      if (left < 1500) return { error: "timeout", status: 504 };
       let r;
       try {
         r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
           method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body
-        }, 20000);
+        }, Math.min(20000, left));
       } catch (e) { lastErr = "timeout"; break; }
       if (r.status === 404 || r.status === 400 && attempt === 0 && /not found|not supported/i.test(await r.clone().text())) { lastErr = "model_unavailable:" + model; break; }
       if (r.status === 429) return { error: "busy", status: 429 };
