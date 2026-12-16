@@ -25,3 +25,9 @@ Each entry is one change, made because of something actually observed. Team feed
 | v2.1 | 16 Dec | Live check: grey bin markers hard to see; map credit covered preview caption | Larger, darker markers; credit moved to top corner | live check |
 
 **External user tests (T01–T05): not done yet. The founder test above is internal and is not counted as user testing.**
+| v3.0 | 16 Dec | Founder: "the nearest bin is too far away" | Map shows three tiers: **Confirmed**, **Community-mapped**, **Ask first** (konbini, supermarkets, stations, drink vending boxes; dashed pins, explicit "not a confirmed bin" note with the real rule). Ranked by distance + confidence; est. walking minutes | UI tests |
+| v3.0 | 16 Dec | Founder: scan result and map felt separate | Result → "Nearest place for this" opens the map filtered for that item | UI tests |
+| v3.0 | 16 Dec | Founder: sparse OSM data | Community reports: "Still here? Yes / It's gone", "Report a bin" with accepted items; shown as community, unverified | API + UI tests |
+| v3.0 | 16 Dec | Founder: consumer side has no business model | Free move-out helper from official contacts; proposed ¥1,480 concierge with waitlist (no payment) | UI tests |
+| v3.0 | 16 Dec | Founder: design too plain | v3 brand: vermilion/matcha/sky accents, vivid category colours, welcome illustration, scan animations, custom map pins (docs/BRAND.md) | screenshots |
+| v3.0 | 16 Dec | Founder: home too busy without location | One "Set your area" card; denied location jumps straight to search; New Year notice is one line | UI tests |

@@ -33,5 +33,18 @@ Per-building beats per-unit for small operators (simple); portfolio pricing for 
 | Resale / recycling referrals | Marketplaces | Small; links exist today without affiliation |
 | Airbnb / hotels | Hosts | Guest instructions only — their waste is business waste |
 
+## B2C: consumer models challenged (v3)
+Prices below are **proposals**, not validated demand. No payments are live.
+| Model | Customer problem | Willingness to pay | Frequency | Free alternatives | Price idea | Verdict |
+|---|---|---|---|---|---|---|
+| Tourist pass | Where to throw a bottle | Very low | Few days | Konbini, hotel bin | ¥300 | **Rejected** — tiny problem, short use, free alternatives |
+| Premium subscription (reminders, history) | Forgetting days | Low | Weekly | Ward app, paper calendar | ¥300/mo | **Rejected** — essential guidance must stay free; reminders are free in ward apps |
+| Family accounts | Shared household | Low | — | Share the phone | — | Rejected |
+| Rewards / points | Motivation | Users want rewards, nobody pays for them | — | Real 7-Eleven PET machines already give nanaco points (N4) | — | **Removed**; we point users to real incentives instead |
+| Referrals to resale / donation | Leftover furniture | Paid by platform | At move-out | Jimoty, Mercari direct | Commission | Later — no affiliation exists today |
+| **Move-out & big-item helper** | Clearing a room: oversized booking in Japanese, stickers, appliance-law items, PCs, unlicensed collectors (>2,000 complaints FY2021, N5) | **Highest**: one-off, stressful, deadline, money already being spent | Once per move (students and expats move often) | Ward phone line in Japanese; risky "free pickup" trucks | **¥1,480 one-time concierge** (proposed) | **Chosen.** Free plan in-app now; paid concierge measured by waitlist sign-ups before any build |
+
+**Validation plan:** waitlist form in the app (`moveout-waitlist`, no payment). Success signal: ≥10% of users who open a plan join the list. Future revenue: concierge fee + referral fees from *licensed* collectors (none signed).
+
 ## Sanpo-yoshi
 Resident: right first time, no rejected bags. Building: less staff time and complaints. Society: cleaner collection points, more recycling and reuse.

@@ -12,6 +12,7 @@ const WD = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], WDJ = ["日", "月
 const MON = d => d.toLocaleString("en", { month: "short" });
 const root = $("#root");
 const SCOLOR = { burnable: "var(--burnable)", nonburnable: "var(--nonburnable)", plastic: "var(--plastic)", resource: "var(--resource)" };
+const HERO_ART = `<svg class="heroArt" viewBox="0 0 320 170" role="img" aria-label="Five colourful sorting bins under a red sun"><circle cx="236" cy="58" r="44" fill="#e8492f"/><path d="M0 128c40-14 80-14 120 0s80 14 120 0 60-10 80-6v48H0z" fill="#dfe6f7"/>${[["#e8603c", "M0 0"], ["#f2b51b"], ["#14a0a8"], ["#7b8290"], ["#2c4aa8"]].map((c, i) => `<g transform="translate(${18 + i * 58} ${62 + (i % 2) * 8})"><rect x="0" y="10" width="46" height="64" rx="10" fill="${c[0]}"/><rect x="-3" y="2" width="52" height="12" rx="6" fill="${c[0]}"/><rect x="-3" y="2" width="52" height="12" rx="6" fill="#000" opacity=".12"/><rect x="17" y="-3" width="12" height="7" rx="3.5" fill="${c[0]}"/><path d="M14 34h18M14 44h18M14 54h12" stroke="#fff" stroke-opacity=".75" stroke-width="3.2" stroke-linecap="round"/></g>`).join("")}<text x="236" y="70" text-anchor="middle" font-size="34" font-weight="700" fill="#fff" font-family="Zen Kaku Gothic New,sans-serif">分</text></svg>`;
 
 /* ---------- icons (one stroke family) ---------- */
 const P = {
@@ -46,7 +47,12 @@ const P = {
   download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
   glass: '<path d="M7 3h10l-1 7.5a4 4 0 0 1-8 0zM12 14.5V20M8.5 20.5h7"/>',
   can: '<rect x="6.5" y="4" width="11" height="16.5" rx="2"/><path d="M6.5 8h11M6.5 16.5h11"/>',
-  refresh: '<path d="M19.5 11a7.5 7.5 0 1 0-2.2 5.3M19.5 4.5V11H13"/>'
+  refresh: '<path d="M19.5 11a7.5 7.5 0 1 0-2.2 5.3M19.5 4.5V11H13"/>',
+  store: '<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16v1a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0zM5.5 13v7h13v-7M10 20v-4.5h4V20"/>',
+  train: '<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l-1.5 1.5M15 20l1.5 1.5M9.5 13.5h.01M14.5 13.5h.01"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  truck: '<path d="M3 6.5h11v9H3zM14 9.5h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+  sparkle: '<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2-5.2-1.8 5.2-1.8z"/><path d="M18.5 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>'
 };
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || ""}</svg>`;
 
@@ -184,7 +190,7 @@ function placeSearch(id, onPick) {
 }
 
 /* ---------- router ---------- */
-const VIEWS = { home: renderHome, map: renderMap, scan: renderScan, saved: renderSaved, profile: renderProfile };
+const VIEWS = { home: renderHome, map: renderMap, scan: renderScan, saved: renderSaved, profile: renderProfile, moveout: (o) => renderMoveout(o) };
 let current = "home";
 function go(v, opts) {
   if (!VIEWS[v]) v = "home";
@@ -203,12 +209,13 @@ function renderWelcome() {
     <div class="brand"><span class="seal">分</span>Wakeru <span class="ja">分ける</span></div>
     <div class="art">
       ${b ? `<span class="badge ai">${ic("building")} ${esc(b.name)}${b.demo ? " · demo property" : ""}</span>` : ""}
-      <h1>Sort it right,<br>the first time.</h1>
+      ${HERO_ART}
+      <h1>Sort it right,<br>the <em>first</em> time.</h1>
       <p class="lead">Japan's garbage rules change street by street. Wakeru knows yours.</p>
       <div class="trio">
         <div><span class="ico">${ic("scan")}</span><p><b>Scan any item</b><span>AI splits it into parts; your city's official rules sort each one.</span></p></div>
         <div><span class="ico">${ic("cal")}</span><p><b>Your collection days</b><span>Filled in from your address where the official calendar is available.</span></p></div>
-        <div><span class="ico">${ic("map")}</span><p><b>Bins near you</b><span>Mapped public bins and recycling points, with walking directions.</span></p></div>
+        <div><span class="ico">${ic("map")}</span><p><b>Nearest place to drop it</b><span>Confirmed recycling points first, then places to ask — never guessed.</span></p></div>
       </div>
     </div>
     <div class="stack">
@@ -259,7 +266,7 @@ function onboard(step) {
     $("#oGps").onclick = async () => {
       $("#oLoc").innerHTML = `<div class="card flat row"><span class="spin"></span><span>Finding your position…</span></div>`;
       try { confirmLoc(await locateMe()); }
-      catch (e) { const m = locError(e); $("#oLoc").innerHTML = `<div class="warnBox"><b>${esc(m.t)}</b><br>${esc(m.d)}</div><button class="btn sec2" id="oGps2" style="margin-top:10px">${ic("refresh")} Try again</button>`; $("#oGps2").onclick = () => onboard("location"); }
+      catch (e) { const m = locError(e); $("#oLoc").innerHTML = `<div class="warnBox"><b>${esc(m.t)}</b><br>${esc(m.d)}</div><button class="btn ghost" id="oGps2" style="margin-top:6px">${ic("refresh")} Try location again</button>`; $("#oGps2").onclick = () => onboard("location"); $("#oSQ").focus(); $("#oSQ").closest(".searchRow").classList.add("hl"); }
     };
     function confirmLoc(loc) {
       const ok = covered(loc.muniCd);
@@ -379,17 +386,34 @@ function locationSheet(rerender) {
 
 /* ---------- home ---------- */
 function renderHome() {
-  const loc = activeLoc(), cd = activeMuni(), b = S.building, now = new Date(), visitor = S.mode === "travel";
+  const loc = activeLoc(), cd = activeMuni(), b = S.building, now = new Date(), visitor = S.mode === "travel" || S.residency === "visitor";
   const hr = now.getHours(), hello = hr < 5 ? "Good evening" : hr < 11 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
-  const blocks = { days: collectionCard(now), scan: scanHero(), map: mapPreview(), recent: recentBlock() };
-  const order = visitor || (S.uses.includes("bins") && !S.uses.includes("days")) ? ["scan", "map", "days", "recent"] : ["days", "scan", "map", "recent"];
+  const setup = !loc ? setupCard() : "";
+  const blocks = { days: loc ? collectionCard(now) : "", scan: scanHero(), map: loc ? mapPreview() : "", recent: recentBlock(), move: !visitor && loc ? moveCard() : "" };
+  const order = visitor || (S.uses.includes("bins") && !S.uses.includes("days")) ? ["scan", "map", "days", "recent"] : ["days", "scan", "map", "recent", "move"];
   root.innerHTML = `<div class="view">${appbar()}
-    <p class="greet">${hello}${S.name ? `, ${esc(S.name)}` : ""}.<small>${WD[now.getDay()]}, ${now.getDate()} ${now.toLocaleString("en", { month: "long" })} · ${cd ? (covered(cd) ? `<span style="color:var(--moss);font-weight:700">Official ${esc(MUNICIPALITIES[cd].name)} rules</span>` : "AI guidance for this area") : `<button class="link" id="hSetLoc" style="min-height:0">Set your location</button>`}</small></p>
-    ${b ? `<div class="card sec" style="margin-top:14px"><div class="row"><span class="ico">${ic("building")}</span><div style="flex:1"><b>${esc(b.name)}</b>${b.demo ? ' <span class="badge">Demo property</span>' : ""}${b.where ? `<p class="small">Garbage area: ${esc(b.where)}</p>` : ""}</div></div>${b.notice_en ? `<p style="margin-top:10px;font-size:14px">${esc(b.notice_en)}</p>` : ""}${b.notice_ja ? `<p class="ja" lang="ja" style="margin-top:4px;font-size:14px">${esc(b.notice_ja)}</p>` : ""}</div>` : ""}
+    <p class="greet">${hello}${S.name ? `, ${esc(S.name)}` : ""}.<small>${WD[now.getDay()]}, ${now.getDate()} ${now.toLocaleString("en", { month: "long" })}${cd ? ` · ${covered(cd) ? `<span class="okTx">${ic("shield")} Official ${esc(MUNICIPALITIES[cd].name)} rules</span>` : "AI guidance for this area"}` : ""}</small></p>
+    ${setup}
+    ${b ? `<div class="card bldg sec"><div class="row"><span class="ico">${ic("building")}</span><div style="flex:1"><b>${esc(b.name)}</b>${b.demo ? ' <span class="badge">Demo property</span>' : ""}${b.where ? `<p class="small">Garbage area: ${esc(b.where)}</p>` : ""}</div></div>${b.notice_en ? `<p style="margin-top:10px;font-size:14px">${esc(b.notice_en)}</p>` : ""}${b.notice_ja ? `<p class="ja" lang="ja" style="margin-top:4px;font-size:14px">${esc(b.notice_ja)}</p>` : ""}</div>` : ""}
     ${order.map(k => blocks[k]).filter(Boolean).map(h => `<div class="sec">${h}</div>`).join("")}
   </div>`;
-  bindAppbar(renderHome); bindScanHero(); bindCollection(); $("#hSetLoc") && ($("#hSetLoc").onclick = () => locationSheet(renderHome));
+  bindAppbar(renderHome); bindScanHero(); bindCollection(); bindSetup();
   initPreview();
+}
+function setupCard() {
+  const ps = placeSearch("hS", loc => { if (S.residency === "visitor") { S.current = loc; S.mode = "travel"; } else { S.home = loc; S.current = S.current || loc; S.mode = "home"; } save(); renderHome(); });
+  return `<div class="card setup sec"><span class="pill2">${ic("pin")} One step left</span><h2 style="margin-top:8px">Set your area</h2><p class="small" style="margin-top:4px">Rules, collection days and the nearest bins all depend on where you are.</p>
+    <button class="btn" id="hGps" style="margin-top:12px">${ic("locate")} Use my location</button><div id="hMsg"></div><div style="margin-top:10px">${ps.html}</div></div>`;
+}
+function bindSetup() {
+  if (!$("#hGps")) return;
+  placeSearch("hS", loc => { if (S.residency === "visitor") { S.current = loc; S.mode = "travel"; } else { S.home = loc; S.current = S.current || loc; S.mode = "home"; } save(); renderHome(); }).bind();
+  $("#hGps").onclick = async () => { $("#hMsg").innerHTML = `<div class="row small" style="margin-top:10px"><span class="spin"></span>Finding your position…</div>`;
+    try { const loc = await locateMe(); if (S.residency === "visitor") { S.current = loc; S.mode = "travel"; } else { S.home = loc; S.current = loc; S.mode = "home"; } save(); renderHome(); }
+    catch (e) { const m = locError(e); $("#hMsg").innerHTML = `<div class="warnBox"><b>${esc(m.t)}</b><br>${esc(m.d)}</div>`; $("#hSQ").focus(); } };
+}
+function moveCard() {
+  return `<button class="moveCard" data-go="moveout"><span class="ico">${ic("truck")}</span><span class="tx"><b>Moving out or clearing big items?</b><span>Free plan for furniture and appliances, from official rules</span></span>${ic("chev", "chev")}</button>`;
 }
 function collectionCard(now) {
   if (S.mode === "travel" && S.residency === "visitor") return "";
@@ -410,13 +434,13 @@ function collectionCard(now) {
       <div class="big">${esc(headline || "No upcoming collection")}</div>
       <div class="cats">${(cats || []).map(k => `<span class="cpill" style="background:${SCOLOR[k]}">${catName(k)} <span style="opacity:.8;font-weight:500">${SCHEDULE_KEYS[k].ja}</span></span>`).join("")}</div>
       ${sub ? `<p class="small" style="margin-top:8px">${esc(sub)}</p>` : ""}
-      ${dec ? `<div class="warnBox" style="margin-top:10px">Year-end and New Year collection days change. ${S.scheduleSource === "official" ? `<a href="${SOURCES.B6.url}" target="_blank" rel="noopener">Check Bunkyo's notice</a>` : "Check your ward's notice."}</div>` : ""}</div>
+      ${dec ? `<button class="nyLine" id="hNY">${ic("info")} New Year: no collection Dec 31 – Jan 3 · details</button>` : ""}</div>
       <div class="week">${[...Array(7)].map((_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return `<div class="d ${i === 0 ? "today" : ""}"><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b><span class="ds">${dayCats(d).map(k => `<i style="background:${SCOLOR[k]}"></i>`).join("")}</span></div>`; }).join("")}</div>
       <div class="foot"><span>${S.scheduleSource === "official" ? ic("shield") : ""} ${schedSourceText()}</span></div></div>`;
 }
 function bindCollection() {
   $("#hDays") && ($("#hDays").onclick = () => { openSheet(`<h2>Collection days</h2><div id="shDays" style="margin-top:6px"></div>`); daysStep($("#shDays"), () => { closeSheet(); renderHome(); }); });
-  $("#hCal") && ($("#hCal").onclick = calendarSheet);
+  $("#hCal") && ($("#hCal").onclick = calendarSheet); $("#hNY") && ($("#hNY").onclick = calendarSheet);
 }
 function calendarSheet() {
   const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -444,53 +468,99 @@ function recentBlock() {
   if (!h.length && !pl.length) return "";
   return `<div class="secH"><h2>Recent</h2><button data-go="saved">See all</button></div><div class="list">
     ${h.map(x => `<button class="li" data-hist="${x.id}"><span class="ico">${ic("scan")}</span><span class="tx"><b>${esc(x.data.name_en)}</b><span>${esc(x.data.name_ja)} · ${ago(x.t)}</span></span>${ic("chev", "chev")}</button>`).join("")}
-    ${pl.map(p => `<a class="li" href="${dirUrl(p)}" target="_blank" rel="noopener"><span class="ico" style="background:${KINDS[p.kind]?.tint};color:${KINDS[p.kind]?.color}">${ic(KINDS[p.kind]?.icon || "pin")}</span><span class="tx"><b>${esc(p.title)}</b><span>Saved place · directions</span></span>${ic("nav", "chev")}</a>`).join("")}</div>`;
+    ${pl.map(p => `<a class="li" href="${dirUrl(p)}" target="_blank" rel="noopener"><span class="ico" style="background:${(KINDS[p.kind]?.color || "#1d2b64")}1a;color:${KINDS[p.kind]?.color}">${ic(KINDS[p.kind]?.icon || "pin")}</span><span class="tx"><b>${esc(p.title)}</b><span>Saved place · directions</span></span>${ic("nav", "chev")}</a>`).join("")}</div>`;
 }
 document.addEventListener("click", e => { const h = e.target.closest("[data-hist]"); if (h) { e.preventDefault(); const x = S.history.find(y => y.id === h.dataset.hist); if (x) go("scan", { history: x }); } });
 
-/* ---------- nearby data (shared by home preview + map) ---------- */
-const KINDS = {
-  bin: { label: "Public bin", ja: "ごみ箱", color: "#3b4250", tint: "#eceef1", icon: "bin" },
-  battery: { label: "Battery collection", ja: "電池回収", color: "#3a5fae", tint: "#e8eef9", icon: "battery" },
-  bottles: { label: "Bottle & can recycling", ja: "ペットボトル・缶", color: "#2f7a80", tint: "#e3f1f1", icon: "bottle" },
-  recycle: { label: "Recycling point", ja: "リサイクル", color: "#2f6a48", tint: "#e6f0ea", icon: "recycle" },
-  centre: { label: "Recycling centre", ja: "リサイクルセンター", color: "#7a5a1f", tint: "#f5eedf", icon: "building" }
+/* ---------- nearby disposal (shared by home preview, map and scan results) ----------
+   Three tiers, never mixed up:
+   CONFIRMED  — mapped recycling point that lists what it accepts (OSM recycling:* tags)
+   COMMUNITY  — mapped bin / recycling point without accepted-items data, or reported by a Wakeru user
+   POTENTIAL  — a place that MAY offer disposal (convenience store, supermarket, station, drink vending machine). Never shown as a bin. */
+const TIER = {
+  confirmed: { label: "Confirmed", ja: "確認済み", w: 1, note: "Mapped with what it accepts." },
+  community: { label: "Community-mapped", ja: "地図データ", w: 0.75, note: "Mapped by the community; check the sign." },
+  potential: { label: "Ask first", ja: "要確認", w: 0.45, note: "Not a confirmed bin. Availability and permission unknown." }
 };
-const ACC = { "recycling:PET_bottles": "PET bottles", "recycling:plastic_bottles": "plastic bottles", "recycling:cans": "cans", "recycling:glass_bottles": "glass bottles", "recycling:glass": "glass", "recycling:batteries": "batteries", "recycling:paper": "paper", "recycling:cardboard": "cardboard", "recycling:clothes": "clothes", "recycling:small_appliances": "small appliances", "recycling:mobile_phones": "mobile phones", "recycling:plastic": "plastic", "recycling:beverage_cartons": "drink cartons" };
-const FILTERS = [["all", "All", null], ["general", "General waste", p => p.tags.amenity === "waste_basket"], ["pet", "PET bottles", p => yes(p, "PET_bottles") || yes(p, "plastic_bottles")], ["cans", "Cans", p => yes(p, "cans")], ["glass", "Glass", p => yes(p, "glass_bottles") || yes(p, "glass")], ["batteries", "Batteries", p => yes(p, "batteries")], ["recycling", "Recycling", p => p.tags.amenity === "recycling"]];
-const yes = (p, k) => p.tags["recycling:" + k] === "yes";
-function kindOf(t) {
-  if (t.amenity === "waste_basket") return "bin";
-  if (t.recycling_type === "centre") return "centre";
-  if (t["recycling:batteries"] === "yes") return "battery";
-  if (["PET_bottles", "plastic_bottles", "cans", "glass_bottles"].some(k => t["recycling:" + k] === "yes")) return "bottles";
-  return "recycle";
+const KINDS = {
+  bin: { label: "Public bin", ja: "ごみ箱", color: "#3b4250", icon: "bin", tier: "community" },
+  recycle: { label: "Recycling point", ja: "リサイクル", color: "#1f9d61", icon: "recycle" },
+  battery: { label: "Battery collection", ja: "電池回収", color: "#3566d6", icon: "battery" },
+  bottles: { label: "Bottle & can recycling", ja: "ペットボトル・缶", color: "#1690c9", icon: "bottle" },
+  centre: { label: "Recycling centre", ja: "リサイクルセンター", color: "#8a5a12", icon: "building" },
+  report: { label: "Bin reported by a user", ja: "ユーザー報告", color: "#7a4fd1", icon: "bin", tier: "community" },
+  vending: { label: "Vending machine box", ja: "自販機横回収箱", color: "#ef6c1a", icon: "can", tier: "potential" },
+  konbini: { label: "Convenience store", ja: "コンビニ", color: "#e0463a", icon: "store", tier: "potential" },
+  supermarket: { label: "Supermarket", ja: "スーパー", color: "#c2417a", icon: "store", tier: "potential" },
+  station: { label: "Station", ja: "駅", color: "#5b6170", icon: "train", tier: "potential" }
+};
+const POTENTIAL_NOTE = {
+  vending: "Recycling boxes next to drink vending machines are for empty drink bottles and cans only — not general rubbish. (全国清涼飲料連合会)",
+  konbini: "Bins inside convenience stores are for things bought there. Don't bring household garbage — ask staff if unsure.",
+  supermarket: "Some supermarkets collect PET bottles, cans, food trays or cartons in boxes at the entrance. Check before you go.",
+  station: "Some stations have bins for bottles, cans and newspapers; many have removed them. Check on site.",
+  seven: "Some 7-Eleven stores have a PET bottle collection machine: caps and labels off, clear, not crushed — 1 nanaco point per 5 bottles."
+};
+const ACC = { "recycling:PET_bottles": "pet", "recycling:plastic_bottles": "pet", "recycling:cans": "cans", "recycling:glass_bottles": "glass", "recycling:glass": "glass", "recycling:batteries": "batteries", "recycling:paper": "paper", "recycling:cardboard": "paper", "recycling:clothes": "clothes", "recycling:small_appliances": "appliances", "recycling:mobile_phones": "phones", "recycling:plastic": "plastic", "recycling:beverage_cartons": "cartons" };
+const ACC_LABEL = { general: "general litter", pet: "PET bottles", cans: "cans", glass: "glass bottles", batteries: "batteries", paper: "paper", clothes: "clothes", appliances: "small appliances", phones: "phones", plastic: "plastic", cartons: "drink cartons" };
+const FILTERS = [["all", "All"], ["general", "General waste"], ["pet", "PET bottles"], ["cans", "Cans"], ["glass", "Glass"], ["batteries", "Batteries"], ["paper", "Paper"]];
+const isSeven = t => /7-Eleven|セブン-?イレブン|セブンイレブン/i.test((t.brand || "") + (t["brand:en"] || "") + (t.name || ""));
+function classifyPoint(p) {
+  const t = p.tags || {};
+  if (p.report) return Object.assign(p, { kind: "report", tier: "community", acc: p.report.accepts?.length ? p.report.accepts : ["general"], sure: false });
+  if (t.amenity === "waste_basket") return Object.assign(p, { kind: "bin", tier: "community", acc: ["general"], sure: true });
+  if (t.amenity === "recycling") {
+    const acc = [...new Set(Object.entries(ACC).filter(([k]) => t[k] === "yes").map(([, v]) => v))];
+    const kind = t.recycling_type === "centre" ? "centre" : acc.includes("batteries") ? "battery" : acc.some(a => ["pet", "cans", "glass"].includes(a)) ? "bottles" : "recycle";
+    return Object.assign(p, { kind, tier: acc.length ? "confirmed" : "community", acc, sure: acc.length > 0 });
+  }
+  if (t.amenity === "vending_machine") return Object.assign(p, { kind: "vending", tier: "potential", acc: ["pet", "cans"], sure: false });
+  if (t.shop === "convenience") return Object.assign(p, { kind: "konbini", tier: "potential", acc: ["general", "pet", "cans"], sure: false, seven: isSeven(t) });
+  if (t.shop === "supermarket") return Object.assign(p, { kind: "supermarket", tier: "potential", acc: ["pet", "cans", "paper"], sure: false });
+  if (t.railway === "station") return Object.assign(p, { kind: "station", tier: "potential", acc: ["general", "pet", "cans"], sure: false });
+  return Object.assign(p, { kind: "bin", tier: "community", acc: ["general"], sure: false });
 }
-function accepts(t) { const a = Object.entries(ACC).filter(([k]) => t[k] === "yes").map(([, v]) => v); return a.length ? a : t.amenity === "waste_basket" ? ["general litter"] : []; }
-function titleOf(p) { return p.tags["name:en"] || p.tags.name || KINDS[p.kind].label; }
+const titleOf = p => p.tags?.["name:en"] || (p.kind === "konbini" && p.seven ? "7-Eleven" : "") || p.tags?.name || KINDS[p.kind].label;
+const restricted = p => ["customers", "private", "permissive_customers"].includes(p.tags?.access);
+const fits = (p, f) => !f || f === "all" || p.acc.includes(f);
+/* rank = straight-line distance stretched by uncertainty, plus a flat detour for "ask first" places:
+   a confirmed box 300 m away beats a shop 150 m away; a shop wins only when nothing better is near. */
+const TIER_EXTRA = { confirmed: 0, community: 40, potential: 220 };
+function rankScore(p, f) { let w = TIER[p.tier].w; if (restricted(p)) w *= 0.6; if (f && f !== "all" && p.sure && p.acc.includes(f)) w *= 1.15; if (p.gone) w *= 0.2; return p.dist / w + TIER_EXTRA[p.tier]; }
+const walkEst = m => Math.max(1, Math.round(m * 1.3 / 80)); // straight line × 1.3 detour ÷ 80 m/min
+const fmtWalk = m => `~${walkEst(m)} min walk (est.)`;
 const dirUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}&travelmode=walking`;
 const placeCache = new Map();
-async function nearby(lat, lon) {
+function withReports(points, reports) {
+  const byRef = {};
+  for (const r of reports || []) if (r.ref) (byRef[r.ref] = byRef[r.ref] || []).push(r);
+  points.forEach(p => { const rs = byRef[p.id]; if (rs) { const last = rs[rs.length - 1]; p.lastReport = last; p.gone = last.status === "gone"; } });
+  const added = (reports || []).filter(r => r.status === "new").map(r => ({ id: "r" + r.id, lat: r.lat, lon: r.lon, tags: { amenity: r.kind === "recycling" ? "recycling" : "waste_basket" }, report: r }));
+  return points.concat(added);
+}
+async function nearby(lat, lon, fresh) {
   const k = `${lat.toFixed(3)},${lon.toFixed(3)}`;
-  if (placeCache.has(k)) return placeCache.get(k);
-  const j = await getJSON(`/api/places?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`, {}, 30000);
-  const r = { at: [lat, lon], fetched_at: j.fetched_at, cache: j.cache, points: (j.points || []).map(p => Object.assign(p, { kind: kindOf(p.tags) })) };
+  if (!fresh && placeCache.has(k)) return placeCache.get(k);
+  const v = S.lastReport && Date.now() - S.lastReport < 6e5 ? `&v=${S.lastReport}` : "";
+  const j = await getJSON(`/api/places?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}${v}`, {}, 30000);
+  const r = { at: [lat, lon], fetched_at: j.fetched_at, cache: j.cache, points: withReports(j.points || [], j.reports).map(classifyPoint) };
   placeCache.set(k, r); return r;
 }
-/* Fallback when the Overpass data service is down: read bins & recycling points from the OpenStreetMap
-   vector tiles already on screen (OpenFreeMap / OpenMapTiles "poi" layer). No accepted-items detail there. */
+/* Fallback when the Overpass data service is down: bins, recycling points and potential places from the vector tiles on screen. */
 function tilePoints(map) {
   if (!map || map.getZoom() < 13.5) return [];
   let fs = [];
-  try { fs = map.querySourceFeatures("openmaptiles", { sourceLayer: "poi", filter: ["in", ["get", "class"], ["literal", ["recycling", "waste_basket"]]] }); } catch { return []; }
+  try { fs = map.querySourceFeatures("openmaptiles", { sourceLayer: "poi", filter: ["any", ["in", ["get", "class"], ["literal", ["recycling", "waste_basket"]]], ["in", ["get", "subclass"], ["literal", ["convenience", "supermarket", "station"]]]] }); } catch { return []; }
   const seen = new Set(), out = [];
   for (const f of fs) {
     const [lon, lat] = f.geometry.coordinates || []; if (lat == null) continue;
     const k = lat.toFixed(6) + "," + lon.toFixed(6); if (seen.has(k)) continue; seen.add(k);
-    const tags = { amenity: f.properties.class === "recycling" ? "recycling" : "waste_basket" };
+    const c = f.properties.class, sc = f.properties.subclass, tags = {};
+    if (c === "recycling") tags.amenity = "recycling"; else if (c === "waste_basket") tags.amenity = "waste_basket";
+    else if (sc === "station") tags.railway = "station"; else tags.shop = sc;
     if (f.properties["name:en"] || f.properties.name_en) tags["name:en"] = f.properties["name:en"] || f.properties.name_en;
     if (f.properties.name) tags.name = f.properties.name;
-    out.push({ id: "t" + k, lat, lon, tags, kind: kindOf(tags), tile: true });
+    out.push(classifyPoint({ id: "t" + k, lat, lon, tags, tile: true }));
   }
   return out;
 }
@@ -501,8 +571,13 @@ function refPoint() {
   if (l?.lat) return { c: [l.lat, l.lon], why: l.source === "gps" ? "you" : "place" };
   return null;
 }
+function ranked(points, ref, f, includePotential = true) {
+  return points.filter(p => fits(p, f) && (includePotential || p.tier !== "potential"))
+    .map(p => Object.assign(p, { dist: ref ? distM(ref, [p.lat, p.lon]) : 0 }))
+    .sort((a, b) => rankScore(a, f) - rankScore(b, f));
+}
 
-/* ---------- MapLibre loader ---------- */
+/* ---------- MapLibre loader + marker images ---------- */
 let mlP = null;
 function loadMapLib() {
   if (window.maplibregl) return Promise.resolve(window.maplibregl);
@@ -514,17 +589,36 @@ function loadMapLib() {
   return mlP;
 }
 const STYLE = "https://tiles.openfreemap.org/styles/liberty";
-function pinEl(p, sel) { const k = KINDS[p.kind], e = document.createElement("div"); e.className = "pmk" + (sel ? " sel" : ""); e.style.background = k.color; e.innerHTML = ic(k.icon); return e; }
+function pinSvg(kind, tier, big) {
+  const k = KINDS[kind], c = k.color, s = big ? 1.25 : 1, pot = tier === "potential";
+  const body = pot ? `<path d="M32 4C18.7 4 8 14.4 8 27.3 8 45 32 60 32 60s24-15 24-32.7C56 14.4 45.3 4 32 4z" fill="#fff" stroke="${c}" stroke-width="4" stroke-dasharray="7 4"/>`
+    : `<path d="M32 4C18.7 4 8 14.4 8 27.3 8 45 32 60 32 60s24-15 24-32.7C56 14.4 45.3 4 32 4z" fill="${c}" stroke="#fff" stroke-width="4"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${64 * s}" height="${64 * s}" viewBox="0 0 64 64">${body}<g transform="translate(20 15) scale(1)" fill="none" stroke="${pot ? c : "#fff"}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${P[k.icon] || P.bin}</g></svg>`;
+}
+async function addPinImages(map) {
+  const jobs = [];
+  for (const kind of Object.keys(KINDS)) for (const tier of ["confirmed", "community", "potential"]) {
+    const name = `pin-${kind}-${tier}`; if (map.hasImage(name)) continue;
+    jobs.push(new Promise(res => { const img = new Image(64, 64); img.onload = () => { try { map.addImage(name, img, { pixelRatio: 2 }); } catch {} res(); }; img.onerror = res; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(pinSvg(kind, tier)); }));
+  }
+  await Promise.all(jobs);
+}
+function pinEl(p, sel) { const e = document.createElement("div"); e.className = "pinEl" + (sel ? " sel" : ""); e.innerHTML = pinSvg(p.kind, p.tier, sel); return e; }
 function meEl() { const e = document.createElement("div"); e.className = "me"; return e; }
 
 /* ---------- home map preview ---------- */
 function mapPreview() {
   const ref = refPoint();
-  return `<div class="secH"><h2>Nearby bins &amp; recycling</h2><button data-go="map">Explore map</button></div>
-    <div class="mapPrev" id="mapPrev" role="link" tabindex="0" aria-label="Open the full map">${ref ? `<div class="mp" id="mp"></div>` : `<div class="empty"><div>${ic("locate")}<p style="margin-top:6px">Turn on location to see bins near you.</p><span class="link" id="prevLoc">Use my location</span></div></div>`}
-    ${ref ? `<div class="cap" id="mpCap"><span class="spin"></span><span class="tx">Looking for mapped bins near ${ref.why === "you" ? "you" : "this place"}…</span></div>` : ""}</div>`;
+  return `<div class="secH"><h2>Nearest disposal</h2><button data-go="map">Open map</button></div>
+    <div class="mapPrev" id="mapPrev" role="link" tabindex="0" aria-label="Open the full map">${ref ? `<div class="mp" id="mp"></div>` : `<div class="empty"><div><span class="ico">${ic("locate")}</span><p style="margin-top:8px">See bins and recycling near you.</p><span class="link" id="prevLoc">Use my location</span></div></div>`}
+    ${ref ? `<div class="cap" id="mpCap"><span class="spin"></span><span class="tx">Looking near ${ref.why === "you" ? "you" : "this place"}…</span></div>` : ""}</div>`;
 }
 let prevMap = null;
+function capHtml(best, n) {
+  if (!best) return `<span class="tx"><b>Nothing mapped nearby</b>Public bins are rare in Japan. Open the map for places to ask.</span><span class="go">Map ${ic("chev")}</span>`;
+  const k = KINDS[best.kind];
+  return `<span class="ico" style="background:${k.color}1a;color:${k.color};width:36px;height:36px">${ic(k.icon)}</span><span class="tx"><b>${esc(titleOf(best))}</b>${fmtDist(best.dist)} · ${fmtWalk(best.dist)} · <span class="tierTx ${best.tier}">${TIER[best.tier].label}</span></span><span class="go">${n} nearby ${ic("chev")}</span>`;
+}
 async function initPreview() {
   const el = $("#mapPrev"); if (!el) return;
   el.onkeydown = e => { if (e.key === "Enter") go("map"); };
@@ -536,7 +630,7 @@ async function initPreview() {
   if (!mapState.me && (await permState()) === "granted") { getCoords().then(p => { mapState.me = [p.coords.latitude, p.coords.longitude]; }).catch(() => {}); }
   try {
     const ml = await loadMapLib(); if (!$("#mp")) return;
-    prevMap?.remove(); prevMap = new ml.Map({ container: "mp", style: STYLE, center: [ref.c[1], ref.c[0]], zoom: 15, interactive: false, attributionControl: false });
+    prevMap?.remove(); prevMap = new ml.Map({ container: "mp", style: STYLE, center: [ref.c[1], ref.c[0]], zoom: 15.3, interactive: false, attributionControl: false });
     prevMap.addControl(new ml.AttributionControl({ compact: true }), "top-right");
     prevMap.on("error", () => {});
     await new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; prevMap.once("load", f); setTimeout(f, 4000); }); if (!$("#mp")) return; prevMap.resize();
@@ -545,131 +639,159 @@ async function initPreview() {
     let data = await Promise.race([srv, new Promise(r => setTimeout(() => r("slow"), 2500))]);
     if (!data || data === "slow") { await idle(prevMap); const tp = { points: tilePoints(prevMap), tiles: true }; data = data === "slow" && !tp.points.length ? (await srv) || tp : tp; }
     if (!$("#mp")) return;
-    const pts = data.points.map(p => Object.assign({}, p, { dist: distM(ref.c, [p.lat, p.lon]) })).sort((a, b) => a.dist - b.dist);
-    const want = S.mapFilter && S.mapFilter !== "all" ? FILTERS.find(f => f[0] === S.mapFilter)?.[2] : null;
-    const shown = (want ? pts.filter(want) : pts).slice(0, 12);
-    shown.forEach(p => new ml.Marker({ element: pinEl(p) }).setLngLat([p.lon, p.lat]).addTo(prevMap));
-    const near = shown[0];
-    if (near && near.dist < 1500) { const b = new ml.LngLatBounds([ref.c[1], ref.c[0]], [ref.c[1], ref.c[0]]); shown.slice(0, 5).forEach(p => b.extend([p.lon, p.lat])); prevMap.fitBounds(b, { padding: { top: 30, bottom: 80, left: 30, right: 30 }, maxZoom: 17, duration: 0 }); }
-    $("#mpCap").innerHTML = near ? `<span class="ico" style="background:${KINDS[near.kind].tint};color:${KINDS[near.kind].color};width:34px;height:34px">${ic(KINDS[near.kind].icon)}</span><span class="tx"><b>${esc(titleOf(near))}</b>${fmtDist(near.dist)} · ${walk(near.dist)} · ${pts.filter(p => p.dist < 1000).length} nearby</span><span class="go">Map ${ic("chev")}</span>`
-      : `<span class="tx"><b>No mapped bins nearby</b>Public bins are rare in Japan. Open the map to search elsewhere.</span><span class="go">Map ${ic("chev")}</span>`;
+    const pts = ranked(data.points, ref.c, "all").filter(p => p.dist < 2000);
+    const solid = pts.filter(p => p.tier !== "potential");
+    const best = solid[0] && solid[0].dist < 800 ? solid[0] : pts[0];
+    pts.slice(0, 14).forEach(p => new ml.Marker({ element: pinEl(p), anchor: "bottom" }).setLngLat([p.lon, p.lat]).addTo(prevMap));
+    if (best && best.dist < 1500) { const b = new ml.LngLatBounds([ref.c[1], ref.c[0]], [ref.c[1], ref.c[0]]); b.extend([best.lon, best.lat]); prevMap.fitBounds(b, { padding: { top: 40, bottom: 86, left: 40, right: 40 }, maxZoom: 16.5, duration: 0 }); }
+    $("#mpCap").innerHTML = capHtml(best, pts.filter(p => p.dist < 1000).length);
   } catch (e) {
     const cap = $("#mpCap"); if (cap) cap.innerHTML = `<span class="tx"><b>The map couldn't load</b>Check your connection, or open the map to try again.</span><span class="go">Map ${ic("chev")}</span>`;
   }
 }
 
 /* ---------- full map ---------- */
-let mapState = { me: null, center: null, data: null, sel: null };
-let fullMap = null, meMarker = null, selMarker = null, lastFetch = null, sheetOpen = false;
-function teardownMap() { fullMap?.remove(); fullMap = null; meMarker = selMarker = null; document.body.style.overflow = ""; }
+let mapState = { me: null, center: null, data: null, sel: null, item: null, potential: true };
+let fullMap = null, meMarker = null, selMarker = null, lastFetch = null, sheetOpen = false, loadTok = 0, addMode = false;
+function teardownMap() { fullMap?.remove(); fullMap = null; meMarker = selMarker = null; addMode = false; document.body.style.overflow = ""; }
 async function renderMap(opts) {
   if (opts.filter) S.mapFilter = opts.filter;
+  mapState.item = opts.item || null;
   document.body.style.overflow = "hidden";
-  root.innerHTML = `<div class="mapView"><div id="fullMap" role="region" aria-label="Map of bins and recycling points"></div>
+  root.innerHTML = `<div class="mapView"><div id="fullMap" role="region" aria-label="Map of disposal options"></div>
     <div class="mapTop"><form class="mSearch" id="mS">${ic("search")}<input id="mQ" placeholder="Search a place or station" autocomplete="off" enterkeyhint="search" aria-label="Search the map"><button type="button" class="clr" id="mClr" hidden aria-label="Clear">${ic("x")}</button></form>
       <div class="mSugg" id="mSugg" hidden></div>
+      ${mapState.item ? `<div class="forItem">${ic("scan")} For your <b>${esc(mapState.item)}</b><button id="mItemX" aria-label="Show everything">${ic("x")}</button></div>` : ""}
       <div class="chips" id="mF"></div></div>
     <button class="areaBtn" id="mArea" hidden>${ic("refresh")} Search this area</button>
-    <div class="fabs" id="mFabs" style="bottom:166px"><button class="fab2" id="mMe" aria-label="Show my location">${ic("locate")}</button></div>
+    <div class="crosshair" id="mCross" hidden><span></span></div>
+    <div class="fabs" id="mFabs" style="bottom:166px"><button class="fab2" id="mAdd" aria-label="Report a bin here">${ic("plus")}</button><button class="fab2" id="mMe" aria-label="Show my location">${ic("locate")}</button></div>
     <div class="msheet" id="mSheet"><div class="hd" id="mHd"><div class="grab"></div><div id="mHead" class="between"><b>Nearby</b></div></div><div class="bd" id="mBody"><div class="row small"><span class="spin"></span>Loading the map…</div></div></div></div>`;
   bindSheet(); paintFilters();
   $("#mS").onsubmit = mapSearch; $("#mQ").oninput = () => { $("#mClr").hidden = !$("#mQ").value; };
   $("#mClr").onclick = () => { $("#mQ").value = ""; $("#mClr").hidden = true; $("#mSugg").hidden = true; };
   $("#mMe").onclick = () => locateOnMap(true);
-  $("#mArea").onclick = () => { const c = fullMap.getCenter(); loadArea([c.lat, c.lng]); };
+  $("#mAdd").onclick = startAdd;
+  $("#mItemX") && ($("#mItemX").onclick = () => { mapState.item = null; S.mapFilter = "all"; $(".forItem")?.remove(); paintFilters(); paintPoints(); paintList(); });
+  $("#mArea").onclick = () => { const c = fullMap.getCenter(); loadArea([c.lat, c.lng], true); };
   let ml; try { ml = await loadMapLib(); } catch { $("#mBody").innerHTML = `<p>The map couldn't load. Check your connection and try again.</p>`; return; }
   const loc = activeLoc(), perm = await permState();
   const start = mapState.center || mapState.me || (loc?.lat ? [loc.lat, loc.lon] : null);
   fullMap = new ml.Map({ container: "fullMap", style: STYLE, center: start ? [start[1], start[0]] : [138.5, 36.2], zoom: start ? 15.5 : 4.3, attributionControl: { compact: true }, pitchWithRotate: false, dragRotate: false });
   fullMap.touchZoomRotate.disableRotation();
-  fullMap.on("error", ev => { if (/style|tiles\.openfreemap/.test(String(ev?.error?.message || ""))) $("#mBody").insertAdjacentHTML("afterbegin", `<div class="warnBox">The base map is slow to load. Places below are still accurate.</div>`); });
+  fullMap.on("error", () => {});
   fullMap.on("moveend", () => { mapState.center = [fullMap.getCenter().lat, fullMap.getCenter().lng];
-    if (mapState.data?.tiles && !mapState.sel) { idle(fullMap).then(() => { if (!mapState.data?.tiles) return; lastFetch = mapState.center; mapState.data = { points: tilePoints(fullMap), tiles: true }; paintFilters(); paintPoints(); paintList(); }); return; }
+    if (addMode) return;
+    if (mapState.data?.tiles && !mapState.sel) { idle(fullMap).then(() => { if (!mapState.data?.tiles || addMode) return; lastFetch = mapState.center; mapState.data = { points: tilePoints(fullMap), tiles: true }; paintFilters(); paintPoints(); paintList(); }); return; }
     if (lastFetch && distM(lastFetch, mapState.center) > 700 && fullMap.getZoom() > 12) $("#mArea").hidden = false; });
-  fullMap.on("load", () => {
-    fullMap.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 42, clusterMaxZoom: 15 });
-    fullMap.addLayer({ id: "cl", type: "circle", source: "pts", filter: ["has", "point_count"], paint: { "circle-color": "#1e2f57", "circle-opacity": .92, "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 30, 25], "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
+  fullMap.on("load", async () => {
+    await addPinImages(fullMap); if (!fullMap) return;
+    fullMap.addSource("pts", { type: "geojson", data: { type: "FeatureCollection", features: [] }, cluster: true, clusterRadius: 44, clusterMaxZoom: 15 });
+    fullMap.addLayer({ id: "cl", type: "circle", source: "pts", filter: ["has", "point_count"], paint: { "circle-color": "#1d2b64", "circle-opacity": .9, "circle-radius": ["step", ["get", "point_count"], 17, 10, 21, 30, 26], "circle-stroke-width": 4, "circle-stroke-color": "rgba(255,255,255,.85)" } });
     fullMap.addLayer({ id: "cln", type: "symbol", source: "pts", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": ["Noto Sans Bold"], "text-size": 13 }, paint: { "text-color": "#fff" } });
-    fullMap.addLayer({ id: "pt", type: "circle", source: "pts", filter: ["!", ["has", "point_count"]], paint: { "circle-color": ["get", "color"], "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 6, 15, 9, 18, 13], "circle-stroke-width": 3, "circle-stroke-color": "#fff" } });
+    fullMap.addLayer({ id: "pt", type: "symbol", source: "pts", filter: ["!", ["has", "point_count"]], layout: { "icon-image": ["get", "img"], "icon-anchor": "bottom", "icon-allow-overlap": true, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7, 17, 1], "symbol-sort-key": ["get", "rank"] } });
     fullMap.on("click", "cl", e => { const f = e.features[0]; fullMap.getSource("pts").getClusterExpansionZoom(f.properties.cluster_id).then(z => fullMap.easeTo({ center: f.geometry.coordinates, zoom: z + .3 })); });
     fullMap.on("click", "pt", e => { const id = e.features[0].properties.id; const p = mapState.data?.points.find(x => x.id === id); if (p) selectPoint(p, false); });
     ["cl", "pt"].forEach(l => { fullMap.on("mouseenter", l, () => fullMap.getCanvas().style.cursor = "pointer"); fullMap.on("mouseleave", l, () => fullMap.getCanvas().style.cursor = ""); });
     if (mapState.me) { meMarker = new ml.Marker({ element: meEl() }).setLngLat([mapState.me[1], mapState.me[0]]).addTo(fullMap); }
-    if (mapState.data && start) { paintPoints(); paintList(); }
+    if (mapState.data && start) { paintFilters(); paintPoints(); paintList(); }
     else if (perm === "granted" && !mapState.center) locateOnMap(false);
     else if (start) loadArea(start);
-    else $("#mBody").innerHTML = `<div class="empty"><span class="ico">${ic("locate")}</span><b>Where should we look?</b><p class="small" style="margin-top:6px">Show your location, or search a place or station above.</p><button class="btn sm" id="mMe2" style="margin-top:12px">${ic("locate")} Show my location</button></div>`, $("#mMe2").onclick = () => locateOnMap(true);
+    else { $("#mHead").innerHTML = `<b>Where should we look?</b>`; $("#mBody").innerHTML = `<div class="empty"><span class="ico">${ic("locate")}</span><b>Where should we look?</b><p class="small" style="margin-top:6px">Show your location, or search a place or station above.</p><button class="btn sm" id="mMe2" style="margin-top:12px">${ic("locate")} Show my location</button></div>`; $("#mMe2").onclick = () => locateOnMap(true); openSheetPanel(true); }
   });
 }
 function paintFilters() {
   const pts = mapState.data?.points || [];
-  const counts = Object.fromEntries(FILTERS.map(([k, , f]) => [k, f ? pts.filter(f).length : pts.length]));
+  const counts = Object.fromEntries(FILTERS.map(([k]) => [k, pts.filter(p => fits(p, k) && (mapState.potential || p.tier !== "potential")).length]));
   if (!FILTERS.some(f => f[0] === S.mapFilter) || (mapState.data && S.mapFilter !== "all" && !counts[S.mapFilter])) S.mapFilter = "all";
-  $("#mF").innerHTML = FILTERS.filter(([k]) => k === "all" || !mapState.data || counts[k] > 0).map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${S.mapFilter === k}">${l}${mapState.data ? ` <span class="n">${counts[k]}</span>` : ""}</button>`).join("");
-  $("#mF").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; S.mapFilter = b.dataset.f; save(); paintFilters(); paintPoints(); paintList(); };
+  $("#mF").innerHTML = FILTERS.filter(([k]) => k === "all" || !mapState.data || counts[k] > 0).map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${S.mapFilter === k}">${l}${mapState.data ? ` <span class="n">${counts[k]}</span>` : ""}</button>`).join("")
+    + (mapState.data && pts.some(p => p.tier === "potential") ? `<button class="chip ask" data-pot="1" aria-pressed="${mapState.potential}">${ic("store")} Places to ask</button>` : "");
+  $("#mF").onclick = e => { if (e.target.closest("button") && !addMode) { mapState.sel = null; selMarker?.remove(); } const p = e.target.closest("[data-pot]"); if (p) { mapState.potential = !mapState.potential; paintFilters(); paintPoints(); paintList(); return; } const b = e.target.closest("[data-f]"); if (!b) return; S.mapFilter = b.dataset.f; save(); paintFilters(); paintPoints(); paintList(); };
 }
-function filtered() { const f = FILTERS.find(x => x[0] === S.mapFilter)?.[2]; const ref = mapState.me || lastFetch; return (mapState.data?.points || []).filter(p => !f || f(p)).map(p => Object.assign(p, { dist: ref ? distM(ref, [p.lat, p.lon]) : 0 })).sort((a, b) => a.dist - b.dist); }
+function filtered() { const ref = mapState.me || lastFetch; return ranked(mapState.data?.points || [], ref, S.mapFilter, mapState.potential); }
 function paintPoints() {
   const src = fullMap?.getSource("pts"); if (!src) return;
-  src.setData({ type: "FeatureCollection", features: filtered().map(p => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] }, properties: { id: p.id, color: KINDS[p.kind].color } })) });
+  src.setData({ type: "FeatureCollection", features: filtered().map((p, i) => ({ type: "Feature", geometry: { type: "Point", coordinates: [p.lon, p.lat] }, properties: { id: p.id, img: `pin-${p.kind}-${p.tier}`, rank: i } })) });
 }
-async function loadArea(c) {
-  lastFetch = c; $("#mArea").hidden = true; mapState.sel = null; selMarker?.remove();
-  $("#mHead").innerHTML = `<div class="row"><span class="spin"></span><b>Finding bins nearby…</b></div>`; $("#mBody").innerHTML = [1, 2, 3].map(() => `<div class="skel" style="height:44px;margin:10px 0"></div>`).join("");
-  try {
-    const srv = nearby(c[0], c[1]);
-    const first = await Promise.race([srv.catch(() => null), new Promise(r => setTimeout(() => r("slow"), 2500))]);
-    if (first === "slow" && fullMap) {
-      await idle(fullMap); const pts = tilePoints(fullMap);
-      if (pts.length) { mapState.data = { points: pts, tiles: true }; paintFilters(); paintPoints(); paintList(); }
-      const later = await srv.catch(() => null);
-      if (later && lastFetch === c && !mapState.sel) { mapState.data = later; paintFilters(); paintPoints(); paintList(); }
-      if (later || pts.length) return;
-      throw new Error("map_unavailable");
-    }
-    if (!first) throw new Error("map_unavailable");
-    mapState.data = first; paintFilters(); paintPoints(); paintList();
-  } catch (e) {
-    if (fullMap) { await idle(fullMap); const pts = tilePoints(fullMap); if (pts.length || fullMap.getZoom() >= 13.5) { mapState.data = { points: pts, tiles: true }; paintFilters(); paintPoints(); paintList(); return; } }
-    $("#mHead").innerHTML = `<b>Map data unavailable</b>`;
-    $("#mBody").innerHTML = `<div class="empty"><span class="ico">${ic("info")}</span><b>Couldn't load bin locations</b><p class="small" style="margin-top:6px">The OpenStreetMap data service is busy. Wakeru never guesses bin locations, so nothing is shown. Try again in a minute.</p><button class="btn sm" id="mRetry" style="margin-top:12px">${ic("refresh")} Try again</button></div>`;
-    $("#mRetry").onclick = () => loadArea(c);
-  }
+async function loadArea(c, fresh) {
+  const tok = ++loadTok; lastFetch = c; $("#mArea").hidden = true; mapState.sel = null; selMarker?.remove();
+  $("#mHead").innerHTML = `<div class="row"><span class="spin"></span><b>Finding disposal options…</b></div>`; $("#mBody").innerHTML = [1, 2, 3].map(() => `<div class="skel" style="height:48px;margin:10px 0"></div>`).join("");
+  const show = data => { if (tok !== loadTok) return; mapState.data = data; paintFilters(); paintPoints(); if (!mapState.sel) paintList(); };
+  const srv = nearby(c[0], c[1], fresh).catch(() => null);
+  const first = await Promise.race([srv, new Promise(r => setTimeout(() => r("slow"), 2500))]);
+  if (first && first !== "slow") return show(first);
+  let tp = [];
+  if (fullMap) { await idle(fullMap); tp = tilePoints(fullMap); if (tp.length) show({ points: tp, tiles: true }); }
+  const later = first === "slow" ? await srv : null;
+  if (later) return show(later);
+  if (tp.length || tok !== loadTok) return;
+  $("#mHead").innerHTML = `<b>Map data unavailable</b>`;
+  $("#mBody").innerHTML = `<div class="empty"><span class="ico">${ic("info")}</span><b>Couldn't load disposal places</b><p class="small" style="margin-top:6px">The OpenStreetMap data service is busy. Wakeru never guesses locations, so nothing is shown. Try again in a minute.</p><button class="btn sm" id="mRetry" style="margin-top:12px">${ic("refresh")} Try again</button></div>`;
+  $("#mRetry").onclick = () => loadArea(c, true);
 }
 function paintList() {
-  if (mapState.sel) return;
-  const pts = filtered(), within = pts.filter(p => p.dist <= 1000), ref = mapState.me ? "you" : "this area";
-  const fName = FILTERS.find(f => f[0] === S.mapFilter)[1];
-  $("#mHead").innerHTML = `<div><b>${within.length ? `${within.length} ${S.mapFilter === "all" ? "places" : fName.toLowerCase()} within 1 km` : "Nothing mapped within 1 km"}</b><div class="small">Near ${ref}${mapState.data?.tiles ? " · from map tiles (accepted items not listed)" : mapState.data?.fetched_at ? ` · data from ${new Date(mapState.data.fetched_at).toLocaleDateString("en", { day: "numeric", month: "short" })}` : ""}</div></div>`;
-  $("#mBody").innerHTML = (pts.length ? pts.slice(0, 40).map(p => `<button class="prow" data-p="${esc(p.id)}"><span class="mk" style="background:${KINDS[p.kind].color}">${ic(KINDS[p.kind].icon)}</span><span class="tx"><b>${esc(titleOf(p))}</b><span>${esc(p.kind === "bin" ? "General litter" : KINDS[p.kind].label)}${accepts(p.tags).length && p.kind !== "bin" ? " · " + esc(accepts(p.tags).slice(0, 3).join(", ")) : ""}${restricted(p) ? " · customers only" : ""}</span></span><span class="dist">${fmtDist(p.dist)}</span></button>`).join("")
-    : `<div class="empty"><span class="ico">${ic("bin")}</span><b>No ${S.mapFilter === "all" ? "mapped bins or recycling points" : fName.toLowerCase()} here</b><p class="small" style="margin-top:6px">Public bins are rare in Japan — most people carry rubbish home. Stations and convenience stores sometimes have bins for their own customers.</p></div>`)
-    + `<p class="foot">Community data © OpenStreetMap contributors (ODbL). Not verified by Wakeru — check the sign on the bin. Boxes next to vending machines are meant for drinks from that machine.</p>`;
+  if (mapState.sel || addMode) return;
+  const pts = filtered(), near = pts.filter(p => p.dist <= 1000), ref = mapState.me ? "you" : "this area";
+  const fName = FILTERS.find(f => f[0] === S.mapFilter)[1].toLowerCase();
+  const solid = near.filter(p => p.tier !== "potential"), pot = near.filter(p => p.tier === "potential");
+  $("#mHead").innerHTML = `<div style="width:100%"><b>${solid.length ? `${solid.length} disposal point${solid.length > 1 ? "s" : ""} within 1 km` : "No mapped bins within 1 km"}${pot.length ? ` · ${pot.length} places to ask` : ""}</b><div class="small">${S.mapFilter === "all" ? "" : `For ${esc(fName)} · `}near ${ref}${mapState.data?.tiles ? " · from map tiles" : mapState.data?.fetched_at ? ` · data ${new Date(mapState.data.fetched_at).toLocaleDateString("en", { day: "numeric", month: "short" })}` : ""}</div></div>`;
+  const row = p => `<button class="prow ${p.tier}" data-p="${esc(p.id)}"><span class="mk" style="${p.tier === "potential" ? `background:#fff;color:${KINDS[p.kind].color};border:2px dashed ${KINDS[p.kind].color}` : `background:${KINDS[p.kind].color}`}">${ic(KINDS[p.kind].icon)}</span><span class="tx"><b>${esc(titleOf(p))}</b><span><span class="tierTx ${p.tier}">${TIER[p.tier].label}</span> · ${esc(p.acc.map(a => ACC_LABEL[a]).slice(0, 3).join(", "))}${restricted(p) ? " · customers only" : ""}${p.gone ? " · reported gone" : ""}</span></span><span class="dist"><b>${fmtDist(p.dist)}</b><span>~${walkEst(p.dist)} min</span></span></button>`;
+  const best = pts.slice(0, 3), rest = pts.slice(3, 40);
+  $("#mBody").innerHTML = pts.length
+    ? `<p class="lbl">Best options${mapState.item ? ` for your ${esc(mapState.item)}` : ""}</p>${best.map(row).join("")}${rest.length ? `<p class="lbl">More nearby</p>${rest.map(row).join("")}` : ""}`
+    : `<div class="empty"><span class="ico">${ic("bin")}</span><b>Nothing mapped here${S.mapFilter === "all" ? "" : " for " + esc(fName)}</b><p class="small" style="margin-top:6px">Public bins are rare in Japan — most people carry rubbish home. Turn on “Places to ask”, search a station, or report a bin you know.</p></div>`;
+  $("#mBody").insertAdjacentHTML("beforeend", `<p class="foot">Distances are straight-line; walking times are estimates — Directions gives the real route. Map data © OpenStreetMap contributors (ODbL). “Ask first” places are not confirmed bins.</p>`);
   $("#mBody").onclick = e => { const b = e.target.closest("[data-p]"); if (b) selectPoint(mapState.data.points.find(p => p.id === b.dataset.p), true); };
 }
-const restricted = p => ["customers", "private", "permissive_customers"].includes(p.tags.access);
 function selectPoint(p, fly) {
-  if (!p) return; mapState.sel = p; const k = KINDS[p.kind], acc = accepts(p.tags), saved = S.places.some(x => x.id === p.id);
+  if (!p) return; mapState.sel = p; const k = KINDS[p.kind], saved = S.places.some(x => x.id === p.id), t = TIER[p.tier];
   selMarker?.remove(); selMarker = new window.maplibregl.Marker({ element: pinEl(p, true), anchor: "bottom" }).setLngLat([p.lon, p.lat]).addTo(fullMap);
   if (fly) fullMap.easeTo({ center: [p.lon, p.lat], zoom: Math.max(fullMap.getZoom(), 16.5), offset: [0, -120] });
-  $("#mHead").innerHTML = `<div class="between" style="width:100%"><button class="link" id="mBack" style="min-height:32px">${ic("back")} All places</button></div>`;
-  $("#mBody").innerHTML = `<div class="pd"><div class="row"><span class="mk" style="width:44px;height:44px;border-radius:14px;background:${k.color};color:#fff;display:grid;place-items:center">${ic(k.icon)}</span><div style="flex:1"><h2>${esc(titleOf(p))}</h2><p class="small">${esc(k.label)} · ${esc(k.ja)}${p.dist ? ` · ${fmtDist(p.dist)} · ${walk(p.dist)}` : ""}</p></div></div>
-    <dl class="kv">${acc.length ? `<dt>Accepts</dt><dd>${esc(acc.join(", "))}</dd>` : `<dt>Accepts</dt><dd>Not recorded</dd>`}
-      <dt>Access</dt><dd>${restricted(p) ? "Customers only" : p.tags.access === "yes" ? "Public" : "Not recorded — likely public"}</dd>
-      ${p.tags.operator ? `<dt>Run by</dt><dd>${esc(p.tags.operator)}</dd>` : ""}${p.tags.opening_hours ? `<dt>Hours</dt><dd>${esc(p.tags.opening_hours)}</dd>` : ""}
-      <dt>Source</dt><dd>OpenStreetMap community · <a href="${p.tile ? `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=19/${p.lat}/${p.lon}` : `https://www.openstreetmap.org/${p.id[0] === "w" ? "way" : "node"}/${p.id.slice(1)}`}" target="_blank" rel="noopener">view on OSM</a></dd></dl>
-    <div class="acts"><a class="btn" href="${dirUrl(p)}" target="_blank" rel="noopener">${ic("nav")} Directions</a><button class="btn sec2" id="mSave">${ic(saved ? "check" : "saved")} ${saved ? "Saved" : "Save"}</button></div>
-    <p class="small" style="margin-top:10px">Community-mapped, not verified by Wakeru. If it's gone, you can update it on OpenStreetMap.</p></div>`;
+  const note = p.kind === "konbini" && p.seven ? POTENTIAL_NOTE.konbini + " " + POTENTIAL_NOTE.seven : POTENTIAL_NOTE[p.kind] || t.note;
+  const lr = p.lastReport;
+  $("#mHead").innerHTML = `<div class="between" style="width:100%"><button class="link" id="mBack" style="min-height:32px">${ic("back")} All places</button><span class="tierBadge ${p.tier}">${t.label} · ${t.ja}</span></div>`;
+  $("#mBody").innerHTML = `<div class="pd"><div class="row"><span class="mk" style="width:46px;height:46px;border-radius:15px;display:grid;place-items:center;${p.tier === "potential" ? `background:#fff;color:${k.color};border:2px dashed ${k.color}` : `background:${k.color};color:#fff`}">${ic(k.icon)}</span><div style="flex:1"><h2>${esc(titleOf(p))}</h2><p class="small">${esc(k.label)} · ${esc(k.ja)}${p.dist ? ` · ${fmtDist(p.dist)} straight-line · ${fmtWalk(p.dist)}` : ""}</p></div></div>
+    ${p.tier === "potential" ? `<div class="warnBox"><b>Not a confirmed bin.</b> ${esc(note)}</div>` : ""}
+    ${p.gone ? `<div class="warnBox">A Wakeru user reported this gone on ${new Date(lr.t).toLocaleDateString("en", { day: "numeric", month: "short" })}.</div>` : lr && lr.status === "exists" ? `<p class="small" style="margin-top:8px">${ic("check")} A user confirmed it was still here on ${new Date(lr.t).toLocaleDateString("en", { day: "numeric", month: "short" })}.</p>` : ""}
+    <dl class="kv"><dt>${p.tier === "potential" ? "May accept" : "Accepts"}</dt><dd>${esc(p.acc.map(a => ACC_LABEL[a]).join(", ") || "Not recorded")}</dd>
+      <dt>Access</dt><dd>${restricted(p) ? "Customers only" : p.tier === "potential" ? "Ask or check on site" : p.tags?.access === "yes" ? "Public" : "Not recorded — likely public"}</dd>
+      ${p.tags?.operator ? `<dt>Run by</dt><dd>${esc(p.tags.operator)}</dd>` : ""}${p.tags?.opening_hours ? `<dt>Hours</dt><dd>${esc(p.tags.opening_hours)}</dd>` : ""}
+      <dt>Source</dt><dd>${p.report ? "Reported by a Wakeru user (unverified)" : `OpenStreetMap community · <a href="${p.tile || p.id[0] === "r" ? `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=19/${p.lat}/${p.lon}` : `https://www.openstreetmap.org/${p.id[0] === "w" ? "way" : "node"}/${p.id.slice(1)}`}" target="_blank" rel="noopener">view on OSM</a>`}</dd></dl>
+    <div class="acts"><a class="btn" href="${dirUrl(p)}" target="_blank" rel="noopener">${ic("nav")} Walking directions</a><button class="btn sec2" id="mSave">${ic(saved ? "check" : "saved")} ${saved ? "Saved" : "Save"}</button></div>
+    ${p.tier !== "potential" ? `<div class="report"><span class="small">Is it still here?</span><button class="chip" data-rep="exists">${ic("check")} Yes</button><button class="chip" data-rep="gone">${ic("x")} It's gone</button></div>` : ""}</div>`;
   openSheetPanel(true);
   $("#mBack").onclick = () => { mapState.sel = null; selMarker?.remove(); paintList(); };
-  $("#mSave").onclick = () => { if (S.places.some(x => x.id === p.id)) { S.places = S.places.filter(x => x.id !== p.id); toast("Removed from Saved"); } else { S.places.unshift({ id: p.id, lat: p.lat, lon: p.lon, kind: p.kind, title: titleOf(p), accepts: acc, t: Date.now() }); toast("Saved — find it in Saved"); } save(); selectPoint(p, false); };
+  $("#mSave").onclick = () => { if (S.places.some(x => x.id === p.id)) { S.places = S.places.filter(x => x.id !== p.id); toast("Removed from Saved"); } else { S.places.unshift({ id: p.id, lat: p.lat, lon: p.lon, kind: p.kind, tier: p.tier, title: titleOf(p), accepts: p.acc.map(a => ACC_LABEL[a]), t: Date.now() }); toast("Saved — find it in Saved"); } save(); selectPoint(p, false); };
+  $$("[data-rep]").forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await getJSON("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: p.lat, lon: p.lon, ref: p.id, status: b.dataset.rep }) }, 10000); p.lastReport = r.report; p.gone = r.report.status === "gone"; placeCache.clear(); S.lastReport = Date.now(); save(); toast("Thanks — your report helps everyone"); selectPoint(p, false); } catch { b.disabled = false; toast("Couldn't send — try again"); } });
+}
+function startAdd() {
+  if (!fullMap) return; addMode = true; mapState.sel = null; selMarker?.remove(); $("#mCross").hidden = false; openSheetPanel(true);
+  const acc = new Set(["general"]);
+  $("#mHead").innerHTML = `<div class="between" style="width:100%"><b>Report a bin</b><button class="link" id="addX" style="min-height:32px">Cancel</button></div>`;
+  $("#mBody").innerHTML = `<p class="small">Move the map so the pin sits on the bin, then tell us what it takes. Reports show as “Community-mapped” until others confirm them.</p>
+    <div class="seg" id="addK" style="margin-top:12px"><button data-k="bin" aria-pressed="true">Bin</button><button data-k="recycling" aria-pressed="false">Recycling box</button></div>
+    <p class="lbl">It takes</p><div class="chips" id="addA" style="flex-wrap:wrap">${["general", "pet", "cans", "glass", "batteries", "paper"].map(a => `<button class="chip" data-a="${a}" aria-pressed="${acc.has(a)}">${ACC_LABEL[a]}</button>`).join("")}</div>
+    <button class="btn" id="addGo" style="margin-top:16px">${ic("check")} Report it here</button>`;
+  let kind = "bin";
+  $("#addK").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; kind = b.dataset.k; $$("#addK button").forEach(x => x.setAttribute("aria-pressed", x === b)); };
+  $("#addA").onclick = e => { const b = e.target.closest("[data-a]"); if (!b) return; acc.has(b.dataset.a) ? acc.delete(b.dataset.a) : acc.add(b.dataset.a); b.setAttribute("aria-pressed", acc.has(b.dataset.a)); };
+  const end = () => { addMode = false; $("#mCross").hidden = true; paintList(); };
+  $("#addX").onclick = end;
+  $("#addGo").onclick = async () => {
+    const c = fullMap.getCenter(); $("#addGo").disabled = true;
+    try { const r = await getJSON("/api/report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lat: c.lat, lon: c.lng, status: "new", kind, accepts: [...acc] }) }, 10000);
+      const p = classifyPoint({ id: "r" + r.report.id, lat: r.report.lat, lon: r.report.lon, tags: { amenity: kind === "recycling" ? "recycling" : "waste_basket" }, report: r.report });
+      if (mapState.data) mapState.data.points.push(p); placeCache.clear(); S.lastReport = Date.now(); save(); end(); paintFilters(); paintPoints(); toast("Thanks — reported. It shows as community-mapped."); }
+    catch (e) { $("#addGo").disabled = false; toast(e.message === "rate_limited" ? "Too many reports — try later" : "Couldn't send — try again"); }
+  };
 }
 function bindSheet() {
-  const sh = $("#mSheet"), hd = $("#mHd"); let y0 = null;
+  const hd = $("#mHd"); let y0 = null;
   hd.onclick = e => { if (!e.target.closest("button")) openSheetPanel(!sheetOpen); };
   hd.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
   hd.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; if (Math.abs(dy) > 30) openSheetPanel(dy < 0); y0 = null; });
 }
-function openSheetPanel(open) { sheetOpen = open; $("#mSheet")?.classList.toggle("open", open); const f = $("#mFabs"); if (f) f.style.bottom = open ? "calc(72% + 12px)" : "166px"; }
+function openSheetPanel(open) { sheetOpen = open; $("#mSheet")?.classList.toggle("open", open); const f = $("#mFabs"); if (f) f.style.bottom = open ? "calc(62% + 12px)" : "166px"; }
 async function locateOnMap(userAsked) {
   const btn = $("#mMe"); btn?.classList.add("on");
   try {
@@ -679,8 +801,9 @@ async function locateOnMap(userAsked) {
     resolvePlace(c[0], c[1], { source: "gps", acc: Math.round(p.coords.accuracy) }).then(loc => { S.current = loc; save(); }).catch(() => {});
   } catch (e) {
     btn?.classList.remove("on");
-    const m = locError(e); if (userAsked) { $("#mHead").innerHTML = `<b>${esc(m.t)}</b>`; $("#mBody").innerHTML = `<p class="small">${esc(m.d)}</p>`; openSheetPanel(false); }
-    const loc = activeLoc(); if (!lastFetch && loc?.lat) loadArea([loc.lat, loc.lon]);
+    const m = locError(e), loc = activeLoc();
+    if (userAsked || !loc?.lat) { $("#mHead").innerHTML = `<b>${esc(m.t)}</b>`; $("#mBody").innerHTML = `<p class="small">${esc(m.d)}</p><p class="small" style="margin-top:8px">Or type a place or station in the search bar above.</p>`; openSheetPanel(true); setTimeout(() => $("#mQ")?.focus(), 200); }
+    if (!lastFetch && loc?.lat) loadArea([loc.lat, loc.lon]);
   }
 }
 async function mapSearch(e) {
@@ -728,12 +851,14 @@ async function runScan({ file, text, hint, force }) {
   status(`<span class="spin"></span><span>${file ? "Looking at your photo…" : "Identifying…"} <span class="ja">確認中</span></span>`);
   try {
     const body = { mode: "item", text: [text, hint].filter(Boolean).join(". Correction from user: ") };
-    if (file) body.image = await compress(file);
+    if (file) { body.image = await compress(file); $("#result").insertAdjacentHTML("afterbegin", `<div class="scanning"><img src="${body.image}" alt=""><span class="sweep"></span><span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span></div>`); }
+    else $("#result").insertAdjacentHTML("afterbegin", `<div class="sortAnim" aria-hidden="true">${["burnable", "plastic", "resource", "nonburnable"].map((k, i) => `<span style="background:${SCOLOR[k]};animation-delay:${i * .12}s"></span>`).join("")}</div>`);
     const r = await scanApi(body);
     let entry = null;
     if (r.data.recognized) { entry = { id: Math.random().toString(36).slice(2, 10), t: Date.now(), q: file ? "" : norm(text), photo: !!file, data: r.data, muniCd: activeMuni(), star: false }; S.history.unshift(entry); S.history = S.history.slice(0, 60); save(); }
     showResult(r.data, { ms: r.ms, history: entry });
-  } catch (e) { status(`<span>${esc(apiErrorText(e))}</span>`); }
+  } catch (e) { $("#result").innerHTML = `<div class="card"><b>${esc(apiErrorText(e))}</b><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm" id="retryScan">${ic("refresh")} Try again</button><button class="btn sm sec2" id="demoScan">Use a demo item</button></div></div>`;
+    $("#retryScan").onclick = () => runScan({ file, text, hint, force: true }); $("#demoScan").onclick = () => { $("details")?.setAttribute("open", ""); $("#samples").scrollIntoView({ behavior: "smooth" }); }; }
 }
 function askConsent(next) {
   openSheet(`<h2>Before your first scan</h2>
@@ -744,7 +869,11 @@ function askConsent(next) {
   $("#cOk").onclick = () => { S.consentAI = true; save(); closeSheet(); next(); };
   $("#cNo").onclick = closeSheet;
 }
-async function scanApi(body) { return getJSON("/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 30000); }
+async function scanApi(body) {
+  const call = () => getJSON("/api/scan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 30000);
+  try { return await call(); }
+  catch (e) { if (!["busy", "timeout"].includes(e.message) && !/^upstream_5/.test(e.message)) throw e; const st = $("#result .status span:last-child"); if (st) st.textContent = "The AI is busy — trying again…"; await new Promise(r => setTimeout(r, 2500)); return call(); }
+}
 function apiErrorText(e) {
   const m = e.message || "";
   if (m === "ai_not_configured") return "Live AI isn't switched on for this site yet. Try a demo item.";
@@ -773,7 +902,9 @@ function showResult(data, meta) {
   }
   const comps = data.components.map(c => ({ c, r: classify(c, data, cd) }));
   const locLabel = loc ? shortPlace(loc) : "your area";
-  const mf = comps.map(x => MAPFILTER[x.c.material]).find(Boolean);
+  const big = comps.some(x => ["oversized", "not_collected"].includes(x.r.cat));
+  const mf = big ? null : (comps.map(x => MAPFILTER[x.c.material]).find(Boolean) || "general");
+  const mapOpt = mf ? esc(JSON.stringify({ filter: mf, item: data.name_en })) : "";
   const badge = r => r.status === "verified_rule" || r.status === "verified_item"
     ? `<span class="badge ok">${ic("shield")} Official ${esc(m.name)} ${r.status === "verified_item" ? "item list" : "rule"}</span>${r.src ? `<a class="small" href="${SOURCES[r.src].url}" target="_blank" rel="noopener">Source</a>` : ""}`
     : r.status === "not_covered" ? `<span class="badge warn">Not covered yet</span>${r.src ? `<a class="small" href="${SOURCES[r.src].url}" target="_blank" rel="noopener">Official list</a>` : ""}`
@@ -798,13 +929,59 @@ function showResult(data, meta) {
         <div class="meta">${sk && m ? (np ? `<span class="small">${ic("cal")} Next: <b style="color:var(--ink)">${fmtNext(np)}</b></span>` : `<button class="link" data-go="profile" style="min-height:0">Add collection days</button>`) : ""}${badge(r)}</div></div></div>`; }).join("")}
     ${data.warnings.map(w => `<div class="warnBox">${esc(w)}</div>`).join("")}
     ${m ? `<p class="small" style="margin-top:10px">${esc(m.general.time)}</p>` : ""}
-    ${mf ? `<button class="btn sec2" style="margin-top:14px" data-go="map" data-opt='{"filter":"${mf}"}'>${ic("map")} Find drop-off points near me</button>` : ""}`;
+    ${mf ? `<button class="btn nearBtn" style="margin-top:14px" data-go="map" data-opt="${mapOpt}">${ic("map")} Out and about? Nearest place for this</button>` : ""}
+    ${big ? `<button class="btn sec2" style="margin-top:14px" data-go="moveout">${ic("truck")} Getting rid of big items? Open the move-out helper</button>` : ""}`;
   $("#fixOpen").onclick = () => { $("#fixOpen").hidden = true; $("#fix").hidden = false; $("#fixIn").focus(); };
   $("#fix").onsubmit = e => { e.preventDefault(); const v = $("#fixIn").value.trim(); if (v) runScan({ text: v, force: true }); };
   $("#reask") && ($("#reask").onclick = () => runScan({ text: h.q, force: true }));
   $("#rStar") && ($("#rStar").onclick = () => { h.star = !h.star; save(); $("#rStar").style.color = h.star ? "var(--gold)" : ""; toast(h.star ? "Saved to your answers" : "Removed from saved answers"); });
   $$("[data-reuse]").forEach(b => b.onclick = () => { const x = data.reuse[+b.dataset.reuse]; if (!S.reuse.some(r => r.item === data.name_en && r.idea === x.idea)) { S.reuse.unshift({ id: Math.random().toString(36).slice(2, 9), t: Date.now(), item: data.name_en, idea: x.idea, kind: x.kind }); S.reuse = S.reuse.slice(0, 100); save(); toast("Added to Saved → Reuse"); } b.innerHTML = `${ic("check")} Added`; });
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- move-out helper (B2C) ----------
+   Free: a plan for every big item, from the ward's own rules. Proposed paid tier (not on sale): a concierge that books it in Japanese. */
+const MOVE_ITEMS = [
+  ["sofa", "Sofa", "ソファ", "big"], ["bed", "Bed / mattress", "ベッド・マットレス", "big"], ["futon", "Futon", "布団", "big"], ["desk", "Desk / table", "机・テーブル", "big"],
+  ["chair", "Chair", "いす", "big"], ["shelf", "Shelf / cabinet", "棚・収納", "big"], ["bicycle", "Bicycle", "自転車", "big"], ["microwave", "Microwave", "電子レンジ", "big"],
+  ["fridge", "Fridge", "冷蔵庫", "law"], ["washer", "Washing machine", "洗濯機", "law"], ["tv", "TV", "テレビ", "law"], ["aircon", "Air conditioner", "エアコン", "law"],
+  ["pc", "PC / laptop", "パソコン", "pc"], ["clothes", "Clothes", "衣類", "small"], ["books", "Books / paper", "本・紙", "small"], ["kitchen", "Kitchen items", "台所用品", "small"]
+];
+let moveSel = new Set();
+function renderMoveout() {
+  const m = MUNICIPALITIES[activeMuni()];
+  root.innerHTML = `<div class="view">${appbar()}
+    <div class="moveHero"><span class="pill2">${ic("truck")} Move-out helper</span><h1>Clearing out your room?</h1><p>Pick what you're getting rid of. Wakeru builds a plan from ${m ? `${esc(m.name)}'s official rules` : "your city's rules"} — sell or give first, then the right way to dispose of the rest.</p></div>
+    <p class="lbl" style="margin-top:18px">What are you getting rid of?</p>
+    <div class="itemGrid" id="moveItems">${MOVE_ITEMS.map(([k, en, ja]) => `<button class="itemChip" data-k="${k}" aria-pressed="${moveSel.has(k)}"><b>${en}</b><span>${ja}</span></button>`).join("")}</div>
+    <div id="movePlan" class="sec"></div></div>`;
+  bindAppbar(renderMoveout);
+  $("#moveItems").onclick = e => { const b = e.target.closest("[data-k]"); if (!b) return; const k = b.dataset.k; moveSel.has(k) ? moveSel.delete(k) : moveSel.add(k); b.setAttribute("aria-pressed", moveSel.has(k)); paintPlan(); };
+  paintPlan();
+}
+function paintPlan() {
+  const box = $("#movePlan"), m = MUNICIPALITIES[activeMuni()], ct = m?.contacts || {};
+  if (!moveSel.size) { box.innerHTML = `<div class="card empty"><span class="ico">${ic("truck")}</span><b>Tap the items above</b><p class="small" style="margin-top:6px">You'll get a step-by-step plan with official contacts — free.</p></div>`; return; }
+  const sel = MOVE_ITEMS.filter(i => moveSel.has(i[0])), g = t => sel.filter(i => i[3] === t).map(i => i[1]);
+  const big = g("big"), law = g("law"), pc = g("pc"), small = g("small");
+  const step = (n, color, title, items, body) => `<div class="planStep"><span class="num" style="background:${color}">${n}</span><div><b>${title}</b>${items.length ? `<p class="small">${esc(items.join(" · "))}</p>` : ""}<div class="planBody">${body}</div></div></div>`;
+  let n = 0;
+  box.innerHTML = `<div class="secH"><h2>Your plan</h2><button id="copyPlan">${ic("download")} Copy checklist</button></div><div class="card plan">
+    ${step(++n, "var(--matcha)", "Sell or give away first — もったいない", sel.map(i => i[1]), `<p>Post 1–2 weeks before you move. Free give-aways go fast.</p><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"><a class="chip" href="https://jmty.jp/" target="_blank" rel="noopener">Jimoty (give away)</a><a class="chip" href="https://jp.mercari.com/" target="_blank" rel="noopener">Mercari (sell)</a></div>`)}
+    ${big.length ? step(++n, "var(--c-oversized)", "Book an oversized pickup — 粗大ごみ", big, `<p>Items about 30 cm or more on one side are oversized: book a pickup, buy the ward's 粗大ごみ処理券 stickers at a convenience store, and put the items out on the morning of the pickup. The fee is per item, set by the ward.</p>${ct.oversized ? `<p class="small" style="margin-top:6px">${esc(ct.oversized.label)} · <a href="tel:${ct.oversized.tel}">${ct.oversized.tel}</a> · <a href="${ct.oversized.url}" target="_blank" rel="noopener">Book online</a> · <a href="${SOURCES[ct.oversized.src].url}" target="_blank" rel="noopener">Source</a></p>` : `<p class="small" style="margin-top:6px">Search your ward's 粗大ごみ受付センター to book.</p>`}<p class="small">Book as early as you can.</p>`) : ""}
+    ${law.length ? step(++n, "var(--c-law)", "Appliance recycling law items — 家電リサイクル", law, `<p>Wards don't collect these. Ask the shop selling your new one or the shop you bought it from to take it back, or pay the recycling fee with a 家電リサイクル券 at a post office and arrange collection.</p>${ct.appliances ? `<p class="small" style="margin-top:6px">${esc(ct.appliances.label)} · <a href="tel:${ct.appliances.tel}">${ct.appliances.tel}</a> · <a href="${ct.appliances.url}" target="_blank" rel="noopener">Website</a></p>` : ""}`) : ""}
+    ${pc.length ? step(++n, "var(--c-pc)", "Computers — PCリサイクル", pc, `<p>Wipe your data first. Then use the maker's take-back service or a certified collector.</p>${ct.pc ? `<p class="small" style="margin-top:6px"><a href="${ct.pc.url}" target="_blank" rel="noopener">${esc(ct.pc.label)}</a></p>` : ""}`) : ""}
+    ${small.length ? step(++n, "var(--c-resource)", "Everyday items — normal collection days", small, `<p>Use your normal collection days. Scan anything you're unsure about.</p><button class="btn sm sec2" data-go="scan" style="margin-top:8px">${ic("scan")} Scan an item</button>`) : ""}
+    <div class="warnBox">Avoid “free pickup” trucks and flyers: cities warn about surprise charges. A company that collects household waste needs a municipal licence (一般廃棄物収集運搬業許可).</div></div>
+    <div class="concierge"><span class="pill2 light">${ic("sparkle")} Proposed · not on sale yet</span><h2>Wakeru Move-out Concierge</h2><p>We book your oversized pickup in Japanese, tell you exactly which stickers to buy, and send reminders until move-out day.</p><p class="price2">¥1,480 <small>one-time · proposed price</small></p>
+      <form id="waitF"><input type="email" id="waitE" required placeholder="Email for early access" autocomplete="email" maxlength="120"><select id="waitM"><option value="">Moving month</option>${["Dec", "Jan", "Feb", "Mar", "Apr", "Later"].map(x => `<option>${x}</option>`).join("")}</select><button class="btn">Join the waitlist</button></form>
+      <p class="small" style="margin-top:8px;color:#c9d2ec">No payment is taken. We only use your email to tell you when it launches.</p><p id="waitOk" class="badge ok" hidden>You're on the list — thank you.</p></div>`;
+  $("#copyPlan").onclick = () => { const t = box.querySelector(".plan").innerText.replace(/\n{2,}/g, "\n"); navigator.clipboard?.writeText("Wakeru move-out plan\n" + t).then(() => toast("Checklist copied"), () => toast("Couldn't copy")); };
+  $("#waitF").onsubmit = async e => {
+    e.preventDefault(); const b = new URLSearchParams({ "form-name": "moveout-waitlist", email: $("#waitE").value, month: $("#waitM").value, items: [...moveSel].join(","), area: activeMuni() });
+    try { const r = await fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: b.toString() }); if (!r.ok) throw 0; $("#waitF").hidden = true; $("#waitOk").hidden = false; S.waitlisted = true; save(); }
+    catch { toast("Couldn't join right now — try again"); }
+  };
 }
 
 /* ---------- saved & activity ---------- */
@@ -826,7 +1003,7 @@ function renderSaved() {
     B.onclick = e => { const s = e.target.closest("[data-star]"); if (s) { renderSaved.star = s.dataset.star === "1"; renderSaved(); return; } const d = e.target.closest("[data-del]"); if (d) { S.history = S.history.filter(h => h.id !== d.dataset.del); save(); paint(); toast("Deleted"); } };
   } else if (savedTab === "places") {
     if (!S.places.length) { B.innerHTML = emptyState("pin", "No saved places", "On the map, open a bin or recycling point and tap Save. It stays here with directions.", "Open the map", "map"); return; }
-    B.innerHTML = `<div class="list">${S.places.map(p => `<div class="li"><span class="ico" style="background:${KINDS[p.kind]?.tint};color:${KINDS[p.kind]?.color}">${ic(KINDS[p.kind]?.icon || "pin")}</span><span class="tx"><b>${esc(p.title)}</b><span>${esc(KINDS[p.kind]?.label || "Place")}${p.accepts?.length ? " · " + esc(p.accepts.slice(0, 3).join(", ")) : ""}</span></span><a class="iconBtn" href="${dirUrl(p)}" target="_blank" rel="noopener" aria-label="Directions">${ic("nav")}</a><button class="swipeDel" data-del="${esc(p.id)}" aria-label="Remove">${ic("trash")}</button></div>`).join("")}</div><p class="foot">Community data © OpenStreetMap contributors. Check the sign on site.</p>`;
+    B.innerHTML = `<div class="list">${S.places.map(p => `<div class="li"><span class="ico" style="background:${(KINDS[p.kind]?.color || "#1d2b64")}1a;color:${KINDS[p.kind]?.color}">${ic(KINDS[p.kind]?.icon || "pin")}</span><span class="tx"><b>${esc(p.title)}</b><span>${esc(KINDS[p.kind]?.label || "Place")}${p.accepts?.length ? " · " + esc(p.accepts.slice(0, 3).join(", ")) : ""}</span></span><a class="iconBtn" href="${dirUrl(p)}" target="_blank" rel="noopener" aria-label="Directions">${ic("nav")}</a><button class="swipeDel" data-del="${esc(p.id)}" aria-label="Remove">${ic("trash")}</button></div>`).join("")}</div><p class="foot">Community data © OpenStreetMap contributors. Check the sign on site.</p>`;
     B.onclick = e => { const d = e.target.closest("[data-del]"); if (d) { S.places = S.places.filter(p => p.id !== d.dataset.del); save(); renderSaved(); } };
   } else {
     if (!S.reuse.length) { B.innerHTML = emptyState("leaf", "No reuse plans yet", "When a scan suggests reusing, repairing or giving something away, tap “I'll do this” and it's kept here as a reminder.", "Scan an item", "scan"); return; }
@@ -848,6 +1025,7 @@ function renderProfile() {
       ${hasSchedule() ? `${schedSummary(S.schedule)}<p class="small" style="margin-top:8px">${schedSourceText()}</p>` : ""}
       <div class="row" style="margin-top:10px;flex-wrap:wrap">${off.status !== "unknown" && S.scheduleSource !== "official" ? `<button class="btn sm" id="pOff">${ic("shield")} Use official days for my area</button>` : ""}<button class="btn sm sec2" id="pEdit">${hasSchedule() ? "Edit days" : "Set days"}</button></div><div id="pDays"></div></div>
     <div class="sec"><div class="secH"><h2>About Wakeru</h2></div><div class="list">
+      <button class="li" data-go="moveout"><span class="ico">${ic("truck")}</span><span class="tx"><b>Move-out helper</b><span>Plan for furniture and appliances</span></span>${ic("chev", "chev")}</button>
       <a class="li" href="/business.html"><span class="ico">${ic("building")}</span><span class="tx"><b>For property managers</b><span>One QR code with your building's rules, in two languages</span></span>${ic("chev", "chev")}</a>
       <button class="li" id="pSrc"><span class="ico">${ic("shield")}</span><span class="tx"><b>Sources &amp; accuracy</b><span>Where every rule comes from</span></span>${ic("chev", "chev")}</button>
       <button class="li" id="pPriv"><span class="ico">${ic("info")}</span><span class="tx"><b>Privacy &amp; your data</b><span>What is stored, and where</span></span>${ic("chev", "chev")}</button></div></div>

@@ -45,7 +45,18 @@ with sync_playwright() as p:
         pg.click("#hCal"); pg.wait_for_timeout(200); ok(f"{W} full calendar opens with months", pg.locator(".sheet .month").count() == 2); shot("07-calendar.png"); pg.click("#scrim", position={"x": 5, "y": 5})
         # map via preview
         pg.click("#mapPrev"); pg.wait_for_timeout(2500)
-        ok(f"{W} map: list of real points", pg.locator(".prow").count() == 5, pg.locator(".prow").count())
+        ok(f"{W} map: real points + places to ask", pg.locator(".prow").count() == 7, pg.locator(".prow").count())
+        ok(f"{W} map: potential places labelled 'Ask first', never as bins", pg.locator(".prow.potential").count() == 2 and all("Ask first" in t for t in pg.locator(".prow.potential").all_inner_texts()))
+        ok(f"{W} map: est. walking minutes shown", "min" in pg.locator(".prow .dist").first.inner_text())
+        pg.click('#mF [data-pot]'); pg.wait_for_timeout(200); ok(f"{W} map: hide places to ask", pg.locator(".prow").count() == 5); pg.click('#mF [data-pot]'); pg.wait_for_timeout(200)
+        pg.locator(".prow.potential", has_text="7-Eleven").click(); pg.wait_for_timeout(400)
+        t = pg.locator("#mBody").inner_text(); ok(f"{W} konbini detail: not a confirmed bin + PET machine note", "Not a confirmed bin" in t and "nanaco" in t, t[:120])
+        pg.click("#mBack"); pg.locator(".prow", has_text="Drink recycling box").click(); pg.wait_for_timeout(400)
+        pg.click('[data-rep="exists"]'); pg.wait_for_timeout(500); ok(f"{W} report 'still here' saved", "confirmed it was still here" in pg.locator("#mBody").inner_text())
+        pg.click("#mBack"); pg.wait_for_timeout(200)
+        if W == 360:
+          pg.click("#mAdd"); pg.wait_for_timeout(200); pg.click('#addA [data-a="pet"]'); pg.click("#addGo"); pg.wait_for_timeout(600)
+          ok(f"{W} add a bin → shows as community report", pg.locator("#toast").inner_text().startswith("Thanks") and pg.locator(".prow", has_text="Bin reported by a user").count() >= 1, pg.locator("#toast").inner_text())
         chips = pg.locator("#mF .chip").all_inner_texts()
         ok(f"{W} map: only filters with data (no empty ones)", any("Batteries" in c for c in chips) and all(not c.strip().endswith(" 0") for c in chips), chips)
         shot("08-map.png")
@@ -68,6 +79,9 @@ with sync_playwright() as p:
         cats = pg.locator(".comp .cat").all_inner_texts()
         ok(f"{W} PET demo: bottle→resources, cap+label→plastic", len(cats) == 3 and "Bottles" in cats[0] and "Plastic" in cats[1], cats)
         pg.click('[data-reuse="0"]'); pg.wait_for_timeout(200)
+        pg.click(".nearBtn"); pg.wait_for_timeout(2000)
+        ok(f"{W} result → map for this item (PET filter)", "bottle" in pg.locator(".forItem").inner_text() and pg.locator('#mF [data-f="pet"][aria-pressed="true"]').count() == 1, pg.locator(".forItem").inner_text() if pg.locator(".forItem").count() else "none")
+        shot("08b-map-item.png")
         # saved
         pg.click('#tabs [data-v="saved"]'); pg.wait_for_timeout(200)
         ok(f"{W} saved: scan history has umbrella", "Umbrella" in pg.locator("#svL").inner_text()); shot("11-saved.png")
@@ -78,6 +92,11 @@ with sync_playwright() as p:
         # location sheet: switch to travel via GPS
         pg.click('#tabs [data-v="profile"]'); pg.wait_for_timeout(200); shot("12-profile.png", full_page=True)
         ok(f"{W} profile: official days + calendar export", "Official" in pg.locator(".view").inner_text() and pg.locator("#pIcs").count() == 1)
+        pg.click('[data-go="moveout"]'); pg.wait_for_timeout(300); pg.click('[data-k="sofa"]'); pg.click('[data-k="fridge"]'); pg.wait_for_timeout(200)
+        t = pg.locator("#movePlan").inner_text()
+        ok(f"{W} move-out: plan from official contacts", "粗大ごみ" in t and "03-5296-7000" in t and "家電リサイクル" in t and "proposed price" in t, t[:100])
+        ok(f"{W} move-out: no overflow", not overflow(pg)); shot("12b-moveout.png", full_page=True)
+        pg.fill("#waitE", "test+wakeru@example.com"); pg.click("#waitF button"); pg.wait_for_timeout(500); ok(f"{W} move-out: waitlist joins (no payment)", pg.locator("#waitOk").is_visible())
         pg.click('#tabs [data-v="home"]'); pg.wait_for_timeout(500); pg.click("#locBtn"); pg.wait_for_timeout(200)
         ok(f"{W} location sheet: home + now + search", pg.locator(".sheet .li").count() == 2 and pg.locator("#lSQ").count() == 1); shot("13-location-sheet.png")
         pg.fill("#lSQ", "本郷"); pg.click("#lSF button"); pg.wait_for_timeout(800); pg.locator("#lSR [data-i]").first.click(); pg.wait_for_timeout(900)
@@ -102,6 +121,9 @@ with sync_playwright() as p:
     ctx, pg, errs = page(br, 390, 844, geo=False)
     pg.goto(B + "/#reset"); pg.wait_for_timeout(300); pg.click("#wTry"); pg.wait_for_timeout(300); pg.click('#tabs [data-v="map"]'); pg.wait_for_timeout(1500)
     ok("no location: map asks, shows no invented places", "Where should we look" in pg.locator("#mBody").inner_text() and pg.locator(".prow").count() == 0)
+    pg.click('#tabs [data-v="home"]'); pg.wait_for_timeout(300)
+    ok("no location: home shows one 'set your area' card", pg.locator(".card.setup").count() == 1 and pg.locator("#mapPrev").count() == 0)
+    pg.screenshot(path=O + "14b-setup.png")
     ctx.close()
 
     # property manager → QR → resident

@@ -1,8 +1,8 @@
 ```yaml
 project: Wakeru
-version: v2.0 (founder acceptance-test release)
-current_phase: V2 LIVE → EXTERNAL USER TESTS
-last_verified_checkpoint: "2026-12-16 02:30 JST · local API 23/23, UI 73/73 (390 + 360 px, location allow/deny, building QR)"
+version: v3.0 (nearby tiers, community reports, move-out helper, brand refresh)
+current_phase: V3 → DEPLOY → EXTERNAL USER TESTS
+last_verified_checkpoint: "2026-12-16 JST · local API 26/26, UI 93/93 (390 + 360 px)"
 deployment_url: https://wakeru-japan.netlify.app
 hosting: "Netlify Free (300 credits/month, ~15 per deploy) + Netlify Functions + Netlify Blobs (map tile cache, property profiles)"
 repository: https://github.com/adeshdhillongapyear2027-blip/Ak-47
@@ -17,5 +17,5 @@ known_limits: ["Official days: Bunkyo only", "Accounts/sync not built (guest onl
 manual_actions_required: ["5 external user tests (Wed 16 Dec)", "Phone check of location + camera (2 min)"]
 next_action: "5 external user tests; then Deck v3 with results"
 deck: "https://claude.ai/artifact/BjNj7rc9hhMVFPHrsbVigU (v2.0 published 16 Dec)"
-rollback_commit: 786137a
+rollback_commit: b094e24 (v2.1 live before v3)
 ```

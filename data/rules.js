@@ -12,13 +12,13 @@
 
   // Display meta for every category key (shared by all municipalities).
   const CATEGORIES = {
-    burnable:      { en: "Burnable",                 ja: "可燃ごみ",                     color: "#c9553c", sched: "burnable" },
-    nonburnable:   { en: "Non-burnable",             ja: "不燃ごみ",                     color: "#6e7681", sched: "nonburnable" },
-    plastic:       { en: "Plastic (resource)",       ja: "プラスチック（資源）",          color: "#c49526", sched: "plastic" },
-    resource_pbc:  { en: "Bottles · cans · PET",     ja: "資源（びん・缶・ペットボトル）", color: "#3a878d", sched: "resource" },
-    resource_paper:{ en: "Paper resources",          ja: "資源（古紙）",                 color: "#8a6e47", sched: "resource" },
-    dropoff:       { en: "Drop-off box",             ja: "拠点回収",                     color: "#3f62a6", sched: null },
-    oversized:     { en: "Oversized · book & pay",   ja: "粗大ごみ（申込制・有料）",      color: "#5b5196", sched: null },
+    burnable:      { en: "Burnable",                 ja: "可燃ごみ",                     color: "#d9482a", sched: "burnable" },
+    nonburnable:   { en: "Non-burnable",             ja: "不燃ごみ",                     color: "#6b7280", sched: "nonburnable" },
+    plastic:       { en: "Plastic (resource)",       ja: "プラスチック（資源）",          color: "#b77d00", sched: "plastic" },
+    resource_pbc:  { en: "Bottles · cans · PET",     ja: "資源（びん・缶・ペットボトル）", color: "#0e8a91", sched: "resource" },
+    resource_paper:{ en: "Paper resources",          ja: "資源（古紙）",                 color: "#8a6a3a", sched: "resource" },
+    dropoff:       { en: "Drop-off box",             ja: "拠点回収",                     color: "#2f6fc4", sched: null },
+    oversized:     { en: "Oversized · book & pay",   ja: "粗大ごみ（申込制・有料）",      color: "#6e43c4", sched: null },
     not_collected: { en: "Not collected by the ward",ja: "区では回収不可",               color: "#22386a", sched: null },
     unknown:       { en: "Check the official guide", ja: "要確認",                       color: "#6b6a64", sched: null }
   };

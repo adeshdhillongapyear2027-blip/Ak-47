@@ -31,7 +31,9 @@ global.fetch = async (u, opts) => {
       { type: "node", id: 12, lat: 35.7079, lon: 139.7531, tags: { amenity: "waste_basket" } },
       { type: "node", id: 13, lat: 35.7095, lon: 139.7510, tags: { amenity: "recycling", "recycling:batteries": "yes", name: "Battery box", operator: "Bunkyo City", access: "yes" } },
       { type: "node", id: 14, lat: 35.7101, lon: 139.7540, tags: { amenity: "recycling", "recycling:glass_bottles": "yes", "recycling:cans": "yes", access: "customers" } },
-      { type: "way", id: 15, center: { lat: 35.7030, lon: 139.7600 }, tags: { amenity: "recycling", recycling_type: "centre", name: "Resource centre", "recycling:paper": "yes" } }] }));
+      { type: "way", id: 15, center: { lat: 35.7030, lon: 139.7600 }, tags: { amenity: "recycling", recycling_type: "centre", name: "Resource centre", "recycling:paper": "yes" } },
+      { type: "node", id: 16, lat: 35.7082, lon: 139.7524, tags: { shop: "convenience", brand: "7-Eleven", "brand:en": "7-Eleven", name: "セブン-イレブン 本郷店" } },
+      { type: "node", id: 17, lat: 35.7083, lon: 139.7529, tags: { amenity: "vending_machine", vending: "drinks" } }] }));
     if (b.includes("134.9")) return new Response(JSON.stringify({ elements: [
       { type: "node", id: 1, lat: 35.0012, lon: 135.0011, tags: { amenity: "recycling", "recycling:cans": "yes", "recycling:batteries": "yes", secret_tag: "drop me" } },
       { type: "node", id: 2, lat: 35.0009, lon: 135.0013, tags: { amenity: "waste_basket" } }] }));
