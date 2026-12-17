@@ -37,6 +37,7 @@ const P = {
   bottle: '<path d="M10 3h4v3.2l1.8 2.4V20a1 1 0 0 1-1 1H9.2a1 1 0 0 1-1-1V8.6L10 6.2z"/><path d="M8.2 12h7.6"/>',
   nav: '<path d="M12 3 20 20l-8-4-8 4z"/>',
   star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.2 4.1 1 5.8L12 16.8l-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
   cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   building: '<path d="M5 21V4.5h10V21M15 9.5h4V21M3 21h18M8 8h4M8 11.5h4M8 15h4"/>',
   leaf: '<path d="M5 19c0-8.5 5.5-14 15-14 0 9.5-5.5 15-14 15"/><path d="M5 19 13 11"/>',
@@ -390,7 +391,7 @@ function renderHome() {
   const hr = now.getHours(), hello = hr < 5 ? "Good evening" : hr < 11 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
   const setup = !loc ? setupCard() : "";
   const blocks = { days: loc ? collectionCard(now) : "", scan: scanHero(), map: loc ? mapPreview() : "", recent: recentBlock(), move: !visitor && loc ? moveCard() : "" };
-  const order = visitor || (S.uses.includes("bins") && !S.uses.includes("days")) ? ["scan", "map", "days", "recent"] : ["days", "scan", "map", "recent", "move"];
+  const order = ["scan", "map", "days", "recent", "move"];
   root.innerHTML = `<div class="view">${appbar()}
     <p class="greet">${hello}${S.name ? `, ${esc(S.name)}` : ""}.<small>${WD[now.getDay()]}, ${now.getDate()} ${now.toLocaleString("en", { month: "long" })}${cd ? ` · ${covered(cd) ? `<span class="okTx">${ic("shield")} Official ${esc(MUNICIPALITIES[cd].name)} rules</span>` : "AI guidance for this area"}` : ""}</small></p>
     ${setup}
@@ -426,22 +427,28 @@ function collectionCard(now) {
   const firstNext = nexts[0], sameDay = firstNext ? nexts.filter(x => x[1].d.toDateString() === firstNext[1].d.toDateString()) : [];
   const start = new Date(now); start.setHours(0, 0, 0, 0);
   let headline, sub, cats;
-  if (todays.length && !past8) { headline = "Today, out by 8:00"; cats = todays; sub = "Put it at your collection point before 8:00."; }
-  else if (firstNext) { headline = `Next: ${dayWord(firstNext[1].d, firstNext[1].i)}`; cats = sameDay.map(x => x[0]); sub = todays.length ? `Today's collection (${todays.map(catName).join(", ")}) was due by 8:00.` : "Nothing is collected today."; }
+  if (todays.length && !past8) { headline = "Today · by 8:00 AM"; cats = todays; sub = "Put it at your collection point before 8:00."; }
+  else if (firstNext) { const w = dayWord(firstNext[1].d, firstNext[1].i); headline = `${w.charAt(0).toUpperCase() + w.slice(1)} · by 8:00 AM`; cats = sameDay.map(x => x[0]); sub = todays.length ? `Today's collection (${todays.map(catName).join(", ")}) was due by 8:00.` : "Nothing is collected today."; }
   const dec = now.getMonth() === 11 && now.getDate() >= 15 || now.getMonth() === 0 && now.getDate() <= 7;
-  return `<div class="secH"><h2>Collection</h2><button id="hCal">Full calendar</button></div>
-    <div class="card coll"><div class="top"><span class="eyebrow">${S.mode === "travel" ? "At home" : esc(WD[now.getDay()] + " " + now.getDate() + " " + MON(now))}</span>
+  return `<div class="secH"><h2>My collection calendar</h2><button id="hIcs">${ic("bell")} Reminders</button></div>
+    <div class="card coll"><div class="top"><span class="eyebrow">Next collection${S.mode === "travel" ? " · at home" : ""}</span>
       <div class="big">${esc(headline || "No upcoming collection")}</div>
       <div class="cats">${(cats || []).map(k => `<span class="cpill" style="background:${SCOLOR[k]}">${catName(k)} <span style="opacity:.8;font-weight:500">${SCHEDULE_KEYS[k].ja}</span></span>`).join("")}</div>
       ${sub ? `<p class="small" style="margin-top:8px">${esc(sub)}</p>` : ""}
       ${dec ? `<button class="nyLine" id="hNY">${ic("info")} New Year: no collection Dec 31 – Jan 3 · details</button>` : ""}</div>
       <div class="week">${[...Array(7)].map((_, i) => { const d = new Date(start); d.setDate(start.getDate() + i); return `<div class="d ${i === 0 ? "today" : ""}"><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b><span class="ds">${dayCats(d).map(k => `<i style="background:${SCOLOR[k]}"></i>`).join("")}</span></div>`; }).join("")}</div>
+      <button class="monthBtn" id="hMonthBtn" aria-expanded="false">${ic("cal")} Show full month</button>
+      <div id="hMonth" hidden>${monthGrid(now.getFullYear(), now.getMonth())}<div class="legend" style="padding:0 12px 10px">${Object.keys(SCHEDULE_KEYS).map(k => `<span><i class="dot" style="background:${SCOLOR[k]}"></i>${catName(k)}</span>`).join("")}</div></div>
       <div class="foot"><span>${S.scheduleSource === "official" ? ic("shield") : ""} ${schedSourceText()}</span></div></div>`;
 }
 function bindCollection() {
   $("#hDays") && ($("#hDays").onclick = () => { openSheet(`<h2>Collection days</h2><div id="shDays" style="margin-top:6px"></div>`); daysStep($("#shDays"), () => { closeSheet(); renderHome(); }); });
   $("#hCal") && ($("#hCal").onclick = calendarSheet); $("#hNY") && ($("#hNY").onclick = calendarSheet);
+  $("#hIcs") && ($("#hIcs").onclick = () => openSheet(`<h2>Collection reminders</h2><p style="margin-top:8px">Add your collection days to your phone's calendar. You'll get a reminder at 20:00 the night before each one.</p><button class="btn" id="icsGo" style="margin-top:14px">${ic("download")} Add to my calendar</button><p class="small" style="margin-top:8px">Optional · works with iPhone and Google Calendar · no account needed.</p>`) && ($("#icsGo").onclick = () => { downloadIcs(); closeSheet(); }));
+  $("#hMonthBtn") && ($("#hMonthBtn").onclick = () => { const m = $("#hMonth"), open = m.hidden; m.hidden = !open; $("#hMonthBtn").setAttribute("aria-expanded", open); $("#hMonthBtn").innerHTML = `${ic("cal")} ${open ? "Hide full month" : "Show full month"}`; });
 }
+function monthGrid(y, m) { const now = new Date(); now.setHours(0, 0, 0, 0); const first = new Date(y, m, 1), lead = first.getDay(), days = new Date(y, m + 1, 0).getDate();
+  return `<h3 style="margin:12px 12px 4px">${first.toLocaleString("en", { month: "long", year: "numeric" })}</h3><div class="month">${WD.map(w => `<div class="h">${w[0]}</div>`).join("")}${"<div></div>".repeat(lead)}${[...Array(days)].map((_, i) => { const d = new Date(y, m, i + 1); return `<div class="c ${d < now ? "past" : ""} ${d.getTime() === now.getTime() ? "today" : ""} ${mayChange(d) ? "chg" : ""}">${i + 1}<span class="ds">${dayCats(d).map(k => `<i style="background:${SCOLOR[k]}"></i>`).join("")}</span></div>`; }).join("")}</div>`; }
 function calendarSheet() {
   const now = new Date(); now.setHours(0, 0, 0, 0);
   const month = (y, m) => { const first = new Date(y, m, 1), lead = first.getDay(), days = new Date(y, m + 1, 0).getDate();
@@ -503,7 +510,9 @@ const POTENTIAL_NOTE = {
 };
 const ACC = { "recycling:PET_bottles": "pet", "recycling:plastic_bottles": "pet", "recycling:cans": "cans", "recycling:glass_bottles": "glass", "recycling:glass": "glass", "recycling:batteries": "batteries", "recycling:paper": "paper", "recycling:cardboard": "paper", "recycling:clothes": "clothes", "recycling:small_appliances": "appliances", "recycling:mobile_phones": "phones", "recycling:plastic": "plastic", "recycling:beverage_cartons": "cartons" };
 const ACC_LABEL = { general: "general litter", pet: "PET bottles", cans: "cans", glass: "glass bottles", batteries: "batteries", paper: "paper", clothes: "clothes", appliances: "small appliances", phones: "phones", plastic: "plastic", cartons: "drink cartons" };
-const FILTERS = [["all", "All"], ["general", "General waste"], ["pet", "PET bottles"], ["cans", "Cans"], ["glass", "Glass"], ["batteries", "Batteries"], ["paper", "Paper"]];
+const FILTERS = [["all", "All"], ["bins", "Public bins"], ["konbini", "Konbini"], ["pet", "PET bottles"], ["plastic", "Plastic"], ["cansglass", "Cans & glass"], ["collection", "Collection points"], ["facilities", "Recycling centres"]];
+const CHAINS = [[/7-?eleven|セブン-?イレブン/i, "7-Eleven"], [/lawson|ローソン/i, "Lawson"], [/family ?mart|ファミリーマート|ファミマ/i, "FamilyMart"], [/ministop|ミニストップ/i, "Ministop"], [/daily ?yamazaki|デイリーヤマザキ/i, "Daily Yamazaki"], [/new ?days|ニューデイズ/i, "NewDays"], [/seicomart|セイコーマート/i, "Seicomart"], [/poplar|ポプラ/i, "Poplar"]];
+const chainOf = t => { const s = [t.brand, t["brand:en"], t.name, t["name:en"]].filter(Boolean).join(" "); const c = CHAINS.find(([r]) => r.test(s)); return c ? c[1] : ""; };
 const isSeven = t => /7-Eleven|セブン-?イレブン|セブンイレブン/i.test((t.brand || "") + (t["brand:en"] || "") + (t.name || ""));
 function classifyPoint(p) {
   const t = p.tags || {};
@@ -520,9 +529,15 @@ function classifyPoint(p) {
   if (t.railway === "station") return Object.assign(p, { kind: "station", tier: "potential", acc: ["general", "pet", "cans"], sure: false });
   return Object.assign(p, { kind: "bin", tier: "community", acc: ["general"], sure: false });
 }
-const titleOf = p => p.tags?.["name:en"] || (p.kind === "konbini" && p.seven ? "7-Eleven" : "") || p.tags?.name || KINDS[p.kind].label;
+const titleOf = p => p.kind === "konbini" ? (chainOf(p.tags || {}) || p.tags?.["name:en"] || p.tags?.name || "Convenience store") : p.tags?.["name:en"] || p.tags?.name || KINDS[p.kind].label;
 const restricted = p => ["customers", "private", "permissive_customers"].includes(p.tags?.access);
-const fits = (p, f) => !f || f === "all" || p.acc.includes(f);
+const fits = (p, f) => !f || f === "all" ? true
+  : f === "bins" ? ["bin", "report"].includes(p.kind)
+  : f === "konbini" ? p.kind === "konbini"
+  : f === "cansglass" ? p.acc.includes("cans") || p.acc.includes("glass")
+  : f === "collection" ? ["recycle", "bottles", "battery"].includes(p.kind)
+  : f === "facilities" ? p.kind === "centre"
+  : p.acc.includes(f);
 /* rank = straight-line distance stretched by uncertainty, plus a flat detour for "ask first" places:
    a confirmed box 300 m away beats a shop 150 m away; a shop wins only when nothing better is near. */
 const TIER_EXTRA = { confirmed: 0, community: 40, potential: 220 };
@@ -755,7 +770,9 @@ function selectPoint(p, fly) {
     ${p.gone ? `<div class="warnBox">A Wakeru user reported this gone on ${new Date(lr.t).toLocaleDateString("en", { day: "numeric", month: "short" })}.</div>` : lr && lr.status === "exists" ? `<p class="small" style="margin-top:8px">${ic("check")} A user confirmed it was still here on ${new Date(lr.t).toLocaleDateString("en", { day: "numeric", month: "short" })}.</p>` : ""}
     <dl class="kv"><dt>${p.tier === "potential" ? "May accept" : "Accepts"}</dt><dd>${esc(p.acc.map(a => ACC_LABEL[a]).join(", ") || "Not recorded")}</dd>
       <dt>Access</dt><dd>${restricted(p) ? "Customers only" : p.tier === "potential" ? "Ask or check on site" : p.tags?.access === "yes" ? "Public" : "Not recorded — likely public"}</dd>
-      ${p.tags?.operator ? `<dt>Run by</dt><dd>${esc(p.tags.operator)}</dd>` : ""}${p.tags?.opening_hours ? `<dt>Hours</dt><dd>${esc(p.tags.opening_hours)}</dd>` : ""}
+      ${p.kind === "konbini" ? `<dt>Bins</dt><dd>Varies by store. Usually for things bought there; many stores moved bins inside or behind the counter.</dd><dt>Restrictions</dt><dd>No household garbage. Ask staff before using.</dd>` : ""}
+      ${p.tags?.operator ? `<dt>Run by</dt><dd>${esc(p.tags.operator)}</dd>` : ""}<dt>Hours</dt><dd>${p.tags?.opening_hours ? esc(p.tags.opening_hours) : "Not recorded"}</dd>
+      <dt>Status</dt><dd><span class="tierTx ${p.tier}">${t.label}</span> — ${esc(t.note)}</dd>
       <dt>Source</dt><dd>${p.report ? "Reported by a Wakeru user (unverified)" : `OpenStreetMap community · <a href="${p.tile || p.id[0] === "r" ? `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=19/${p.lat}/${p.lon}` : `https://www.openstreetmap.org/${p.id[0] === "w" ? "way" : "node"}/${p.id.slice(1)}`}" target="_blank" rel="noopener">view on OSM</a>`}</dd></dl>
     <div class="acts"><a class="btn" href="${dirUrl(p)}" target="_blank" rel="noopener">${ic("nav")} Walking directions</a><button class="btn sec2" id="mSave">${ic(saved ? "check" : "saved")} ${saved ? "Saved" : "Save"}</button></div>
     ${p.tier !== "potential" ? `<div class="report"><span class="small">Is it still here?</span><button class="chip" data-rep="exists">${ic("check")} Yes</button><button class="chip" data-rep="gone">${ic("x")} It's gone</button></div>` : ""}</div>`;
@@ -891,7 +908,11 @@ function compress(file) {
   });
 }
 const KIND = { reuse: "Reuse", repair: "Repair", donate: "Donate", give_away: "Give away", resell: "Sell second-hand", take_back: "Store take-back" };
-const MAPFILTER = { pet_bottle: "pet", metal_can_drink: "cans", glass_bottle_drink: "glass", dry_battery: "batteries", rechargeable_battery: "batteries" };
+const MAPFILTER = { pet_bottle: "pet", metal_can_drink: "cansglass", glass_bottle_drink: "cansglass", plastic_packaging: "plastic", plastic_product: "plastic", dry_battery: "collection", rechargeable_battery: "collection", small_electronic: "collection", fluorescent_bulb: "collection", textile_clothing: "collection" };
+const PART_ICON = { pet_bottle: "🧴", plastic_packaging: "🛍️", plastic_product: "🪣", paper_clean: "📄", newspaper_magazine: "📰", cardboard: "📦", paper_carton: "🧃", paper_dirty: "🧻", glass_bottle_drink: "🍾", glass_other: "🥛", metal_can_drink: "🥫", spray_can: "🧯", metal_small: "🔩", ceramic: "🍽️", textile_clothing: "👕", shoes_bags: "👟", food_waste: "🍌", dry_battery: "🔋", rechargeable_battery: "🔋", small_electronic: "🔌", mobile_phone: "📱", pc: "💻", home_appliance_4: "📺", fluorescent_bulb: "💡", lighter: "🔥", knife_sharp: "🔪", mercury_device: "🌡️", furniture_large: "🛋️", bicycle: "🚲" };
+const partIcon = c => /cap|lid|キャップ|ふた|蓋/i.test(c.name_en + c.name_ja) ? "🔵" : /label|wrap|film|ラベル|フィルム/i.test(c.name_en + c.name_ja) ? "🏷️" : PART_ICON[c.material] || "♻️";
+const MAT_EN = m => String(m || "item").replace(/_/g, " ");
+const binSvg = c => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="7" y="10" width="18" height="19" rx="3" fill="${c}"/><rect x="5" y="6" width="22" height="5" rx="2.5" fill="${c}"/><rect x="13" y="3" width="6" height="4" rx="2" fill="${c}"/><path d="M12 15v10M16 15v10M20 15v10" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></svg>`;
 function showResult(data, meta) {
   lastScan = { data, meta };
   const cd = activeMuni(), m = MUNICIPALITIES[cd], loc = activeLoc();
@@ -920,15 +941,19 @@ function showResult(data, meta) {
       ${h ? `<button class="iconBtn" id="rStar" aria-label="Save this answer" style="${h.star ? "color:var(--gold)" : ""}">${ic("star")}</button>` : ""}</div>
     <div class="row" style="flex-wrap:wrap;gap:4px 14px"><button class="link" id="fixOpen" style="min-height:32px">Wrong item? Fix it</button>${meta.cached ? `<button class="link" id="reask" style="min-height:32px">${ic("refresh")} Ask the AI again</button>` : ""}</div>
     <form class="typeRow" id="fix" hidden><input id="fixIn" placeholder="What is it really?" maxlength="120"><button class="btn sm sec2">Fix</button></form>
-    ${data.reuse.length ? `<div class="reuse"><h3>${ic("leaf")} Before you throw it away <span class="ja" lang="ja">もったいない</span></h3>${data.reuse.map((x, i) => `<div class="ri"><span class="kind">${KIND[x.kind] || "Reuse"}</span><h3 style="color:var(--ink);margin-top:2px">${esc(x.idea)}</h3><p style="margin-top:4px;font-size:14px">${esc(x.how)}</p>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm moss" data-reuse="${i}">${S.reuse.some(r => r.item === data.name_en && r.idea === x.idea) ? `${ic("check")} Added` : "I'll do this"}</button>${x.kind === "give_away" || x.kind === "donate" ? '<a class="small" href="https://jmty.jp/" target="_blank" rel="noopener">Jimoty (local give-away board)</a>' : ""}${x.kind === "resell" ? `<a class="small" href="https://jp.mercari.com/search?keyword=${encodeURIComponent(data.name_ja || data.name_en)}" target="_blank" rel="noopener">See listings on Mercari</a>` : ""}</div></div>`).join("")}</div>` : ""}
-    <h3 style="margin-top:20px">${data.reuse.length ? "Or dispose of it correctly" : "How to dispose of it"} <span class="small">· ${esc(locLabel)}</span></h3>
-    ${comps.map(({ c, r }) => { const cat = CATEGORIES[r.cat] || CATEGORIES.unknown, sk = cat.sched, np = sk ? nextPickup(sk) : null;
-      return `<div class="comp"><div class="bar" style="background:${cat.color}"></div><div style="flex:1"><b>${esc(c.name_en)}</b> <span class="ja" lang="ja">${esc(c.name_ja)}</span>
-        <div class="cat" style="color:${cat.color}">${cat.en}<small lang="ja">${cat.ja}</small></div>${r.prep ? `<p>${esc(r.prep)}</p>` : ""}${contact(r)}
-        <div class="meta">${sk && m ? (np ? `<span class="small">${ic("cal")} Next: <b style="color:var(--ink)">${fmtNext(np)}</b></span>` : `<button class="link" data-go="profile" style="min-height:0">Add collection days</button>`) : ""}${badge(r)}</div></div></div>`; }).join("")}
+    <h3 class="whereH">Where does it go? <span class="small">· ${esc(locLabel)}</span></h3>
+    <div class="parts">${comps.map(({ c, r }) => { const cat = CATEGORIES[r.cat] || CATEGORIES.unknown, sk = cat.sched, np = sk ? nextPickup(sk) : null;
+      const verified = r.status === "verified_rule" || r.status === "verified_item";
+      return `<div class="part"><div class="pRow"><span class="pIco" aria-hidden="true">${partIcon(c)}</span><div class="pName"><b>${esc(c.name_en)}</b><span class="ja" lang="ja">${esc(c.name_ja)}</span></div>
+        <span class="arrow" aria-hidden="true">→</span><div class="bin" style="--bc:${cat.color}">${binSvg(cat.color)}<div><b>${esc(cat.en)}</b><span lang="ja">${esc(cat.ja)}</span></div></div></div>
+        ${r.prep ? `<p class="prep">${ic("check")} ${esc(r.prep)}</p>` : ""}
+        ${sk && m ? `<p class="when">${ic("cal")} ${np ? `Next: <b>${fmtNext(np)}</b>` : `<button class="link" data-go="profile" style="min-height:0">Add collection days</button>`}</p>` : ""}${contact(r)}
+        <details class="why"><summary>Why?</summary><p>${verified ? `${esc(m.name)}'s official ${r.status === "verified_item" ? "item list names this item" : "rules sort " + esc(MAT_EN(c.material)) + (c.condition && c.condition !== "normal" ? " (" + esc(c.condition.replace(/_/g, " ")) + ")" : "")} as <b>${esc(cat.en)}</b>${r.status === "verified_rule" ? "" : ""}.` : r.status === "not_covered" ? "Wakeru has no verified rule for this material in your city yet." : `Your area isn't verified in Wakeru yet, so this is the AI's general guidance for Japan — check your city's guide.`}
+          ${r.cat === "oversized" && c.size_over_30cm ? " It looks about 30 cm or more on one side, which makes it Oversized." : ""} The AI only recognised the part (${esc(MAT_EN(c.material))}); the bin comes from the rule, not the AI.</p><div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">${badge(r)}</div></details></div>`; }).join("")}</div>
     ${data.warnings.map(w => `<div class="warnBox">${esc(w)}</div>`).join("")}
     ${m ? `<p class="small" style="margin-top:10px">${esc(m.general.time)}</p>` : ""}
+    ${data.reuse.length ? `<div class="reuse"><h3>${ic("leaf")} Or give it a second life <span class="ja" lang="ja">もったいない</span></h3>${data.reuse.map((x, i) => `<div class="ri"><span class="kind">${KIND[x.kind] || "Reuse"}</span><h3 style="color:var(--ink);margin-top:2px">${esc(x.idea)}</h3><p style="margin-top:4px;font-size:14px">${esc(x.how)}</p>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm moss" data-reuse="${i}">${S.reuse.some(r => r.item === data.name_en && r.idea === x.idea) ? `${ic("check")} Added` : "I'll do this"}</button>${x.kind === "give_away" || x.kind === "donate" ? '<a class="small" href="https://jmty.jp/" target="_blank" rel="noopener">Jimoty (local give-away board)</a>' : ""}${x.kind === "resell" ? `<a class="small" href="https://jp.mercari.com/search?keyword=${encodeURIComponent(data.name_ja || data.name_en)}" target="_blank" rel="noopener">See listings on Mercari</a>` : ""}</div></div>`).join("")}</div>` : ""}
     ${mf ? `<button class="btn nearBtn" style="margin-top:14px" data-go="map" data-opt="${mapOpt}">${ic("map")} Out and about? Nearest place for this</button>` : ""}
     ${big ? `<button class="btn sec2" style="margin-top:14px" data-go="moveout">${ic("truck")} Getting rid of big items? Open the move-out helper</button>` : ""}`;
   $("#fixOpen").onclick = () => { $("#fixOpen").hidden = true; $("#fix").hidden = false; $("#fixIn").focus(); };

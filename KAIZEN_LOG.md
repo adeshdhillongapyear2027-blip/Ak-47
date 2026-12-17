@@ -31,3 +31,6 @@ Each entry is one change, made because of something actually observed. Team feed
 | v3.0 | 16 Dec | Founder: consumer side has no business model | Free move-out helper from official contacts; proposed ¥1,480 concierge with waitlist (no payment) | UI tests |
 | v3.0 | 16 Dec | Founder: design too plain | v3 brand: vermilion/matcha/sky accents, vivid category colours, welcome illustration, scan animations, custom map pins (docs/BRAND.md) | screenshots |
 | v3.0 | 16 Dec | Founder: home too busy without location | One "Set your area" card; denied location jumps straight to search; New Year notice is one line | UI tests |
+| v3.1 | 17 Dec | Teacher review: scanner didn't clearly say which bin each part goes in | Result is now part → bin (icon, bin picture, EN/JP), prep step, next day; the reasoning sits in a "Why?" that is closed by default; reuse ideas moved below the answer | UI tests |
+| v3.1 | 17 Dec | Teacher review: calendar hard to find; Home order | Home is now Scanner → Map → My collection calendar, with a "Next collection" preview, full month inline, reminders | UI tests |
+| v3.1 | 17 Dec | Teacher review: konbini on the map | Konbini filter, chain names (7-Eleven, Lawson, FamilyMart, Ministop, Daily Yamazaki…), hours, restrictions; kept separate from public bins and marked "Ask first" | UI tests |
