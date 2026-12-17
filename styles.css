@@ -362,12 +362,12 @@ a.btn.sec2{color:var(--ink)}
 .whereH{margin-top:18px;font-size:18px}
 .parts{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .part{background:var(--surface);border:1px solid var(--line);border-radius:var(--r3);padding:12px 14px}
-.pRow{display:grid;grid-template-columns:40px minmax(0,1fr) 16px minmax(0,1.15fr);align-items:center;gap:8px}
+.pRow{display:grid;grid-template-columns:40px minmax(0,.9fr) 14px minmax(0,1.3fr);align-items:center;gap:8px}
 .pIco{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:22px}
 .pName{display:flex;flex-direction:column;min-width:0}.pName b{font-size:15px;line-height:1.25}.pName span{font-size:12px;color:var(--soft)}
 .arrow{color:var(--soft);font-weight:700;text-align:center}
 .bin{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:color-mix(in srgb,var(--bc) 12%,#fff);border:1.5px solid color-mix(in srgb,var(--bc) 45%,#fff);min-width:0}
-.bin svg{flex:none}.bin div{display:flex;flex-direction:column;min-width:0}.bin b{font-size:13.5px;line-height:1.2;color:var(--bc)}.bin span{font-size:11px;color:var(--ink2);line-height:1.2}
+.bin svg{flex:none}.bin div{display:flex;flex-direction:column;min-width:0}.bin b{font-size:13.5px;line-height:1.2;color:var(--bc)}.bin span{font-size:11px;color:var(--ink2);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prep,.when{margin-top:8px;font-size:14px;display:flex;gap:6px;align-items:flex-start}.prep svg.i,.when svg.i{width:16px;height:16px;flex:none;margin-top:2px;color:var(--matcha)}
 .when svg.i{color:var(--indigo2)}
 .why{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
